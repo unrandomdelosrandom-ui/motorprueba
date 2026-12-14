@@ -1,2 +1,56 @@
-# motorprueba
-a
+# GameForge 2D
+
+**GameForge 2D is a Windows desktop game editor. The application itself is packaged as `.exe`.** The HTML export is only for the games users create inside the editor.
+
+## Download the Windows application
+
+After the latest successful GitHub Actions run, open **Actions → GameForge 2D — validate and build Windows desktop EXE → Artifacts** and download either:
+
+- `GameForge2D-Windows-Setup-EXE` — Windows installer.
+- `GameForge2D-Windows-Portable-EXE` — portable Windows editor.
+
+The Windows runner verifies that both files exist before uploading them.
+
+## Source archive
+
+The complete desktop source (engine, Electron app, Scratch importer, sprite editor, tests, language templates and examples) is stored under `.source/` as ordered Base64 parts of `GameForge2D-v0.2.1-source.tar.xz`. GitHub Actions reassembles and extracts this archive before running tests and building the Windows app.
+
+To reconstruct the source locally:
+
+**Linux/macOS**
+```sh
+cat .source/source-*.b64 | base64 --decode > GameForge2D-v0.2.1-source.tar.xz
+tar -xJf GameForge2D-v0.2.1-source.tar.xz
+cd GameForge2D/gameforge2d
+npm install
+npm test
+```
+
+**Windows PowerShell**
+```powershell
+$parts = Get-ChildItem .source/source-*.b64 | Sort-Object Name
+$b64 = ($parts | ForEach-Object { Get-Content $_.FullName -Raw }) -join ''
+[IO.File]::WriteAllBytes('GameForge2D-v0.2.1-source.tar.xz', [Convert]::FromBase64String($b64))
+tar -xJf GameForge2D-v0.2.1-source.tar.xz
+cd GameForge2D/gameforge2d
+npm install
+npm test
+npm run dist:win
+```
+
+## Build pipeline
+
+On every push to `main` and every pull request, the workflow:
+1. Reassembles the source archive.
+2. Checks JavaScript syntax and runs the engine/importer/editor tests.
+3. Validates Python, Lua, Java, C, C++ and C# toolchains.
+4. Only after validation succeeds, uses a Windows runner to build the actual GameForge desktop editor as Setup and Portable EXEs.
+5. Checks both EXEs exist, then publishes them as downloadable workflow artifacts.
+
+## Language support
+
+The editor offers language modes and starter templates for 26 languages. JavaScript is the language executed natively by the browser-based 2D game runtime. The other languages are available for editing and project files, and the CI workflow validates selected compiler/interpreter toolchains; they are not silently translated into JavaScript. Scratch `.sb3` import supports a practical subset of Scratch blocks. Consult the app README for current limitations.
+
+## Version
+
+Desktop application source: **0.2.1**.

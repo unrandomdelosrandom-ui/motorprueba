@@ -1,0 +1,114 @@
+name: GameForge 2D — validate and build Windows desktop EXE
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  validate:
+    name: Engine, importers and language toolchains
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "17"
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: "10.0.x"
+      - name: Install Lua and native compilers
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y lua5.4 gcc g++
+      - name: Reassemble GameForge desktop source archive
+        run: |
+          cat .source/source-*.b64 | base64 --decode > GameForge2D-v0.2.1-source.tar.xz
+          mkdir source
+          tar -xJf GameForge2D-v0.2.1-source.tar.xz -C source
+      - name: Check JavaScript syntax and run engine tests
+        working-directory: source/GameForge2D/gameforge2d
+        run: |
+          npm run check
+          npm test
+      - name: Validate Python template
+        working-directory: source/GameForge2D/gameforge2d
+        run: python -m py_compile tests/languages/hello.py
+      - name: Run Lua template
+        working-directory: source/GameForge2D/gameforge2d
+        run: lua tests/languages/hello.lua
+      - name: Compile and run Java template
+        working-directory: source/GameForge2D/gameforge2d
+        run: |
+          mkdir -p /tmp/gameforge-java
+          javac -d /tmp/gameforge-java tests/languages/Hello.java
+          java -cp /tmp/gameforge-java Hello
+      - name: Compile and run C template
+        working-directory: source/GameForge2D/gameforge2d
+        run: gcc -std=c11 -Wall -Wextra -Werror tests/languages/hello.c -o /tmp/gameforge-c && /tmp/gameforge-c
+      - name: Compile and run C++ template
+        working-directory: source/GameForge2D/gameforge2d
+        run: g++ -std=c++17 -Wall -Wextra -Werror tests/languages/hello.cpp -o /tmp/gameforge-cpp && /tmp/gameforge-cpp
+      - name: Compile and run C# template
+        working-directory: source/GameForge2D/gameforge2d
+        run: dotnet run --project tests/languages/Hello.csproj --configuration Release
+
+  windows-desktop:
+    name: Package GameForge editor as Windows EXE
+    runs-on: windows-latest
+    needs: validate
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - name: Reassemble GameForge desktop source archive
+        shell: pwsh
+        run: |
+          New-Item -ItemType Directory -Force -Path source | Out-Null
+          $parts = Get-ChildItem -Path .source -Filter 'source-*.b64' | Sort-Object Name
+          $base64 = ($parts | ForEach-Object { Get-Content -Path $_.FullName -Raw }) -join ''
+          [System.IO.File]::WriteAllBytes('GameForge2D-v0.2.1-source.tar.xz', [Convert]::FromBase64String($base64))
+          tar -xJf GameForge2D-v0.2.1-source.tar.xz -C source
+      - name: Install desktop packaging dependencies
+        working-directory: source/GameForge2D/gameforge2d
+        run: npm install --no-audit --no-fund
+      - name: Build installer and portable desktop EXE
+        working-directory: source/GameForge2D/gameforge2d
+        run: npm run dist:win
+      - name: Verify the editor EXE outputs
+        working-directory: source/GameForge2D/gameforge2d
+        shell: pwsh
+        run: |
+          $setup = Get-ChildItem -Path dist -Filter '*-Setup.exe' -Recurse
+          $portable = Get-ChildItem -Path dist -Filter '*-Portable.exe' -Recurse
+          if (-not $setup) { throw 'GameForge2D Setup.exe was not produced.' }
+          if (-not $portable) { throw 'GameForge2D Portable.exe was not produced.' }
+          Get-ChildItem -Path dist -Filter '*.exe' -Recurse | ForEach-Object {
+            Write-Host "$($_.Name): $($_.Length) bytes"
+          }
+      - name: Upload Windows installer
+        uses: actions/upload-artifact@v4
+        with:
+          name: GameForge2D-Windows-Setup-EXE
+          path: source/GameForge2D/gameforge2d/dist/*-Setup.exe
+          if-no-files-found: error
+          retention-days: 30
+      - name: Upload Windows portable application
+        uses: actions/upload-artifact@v4
+        with:
+          name: GameForge2D-Windows-Portable-EXE
+          path: source/GameForge2D/gameforge2d/dist/*-Portable.exe
+          if-no-files-found: error
+          retention-days: 30
