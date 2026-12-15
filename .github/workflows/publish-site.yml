@@ -56,6 +56,7 @@ jobs:
           print("PASS: standalone website, RayCast.js, SpriteLab, GIMP and GameForge sections.")
           PY
           node --check /tmp/backstreet-site.js
+          node site/test-spritelab.cjs
 
   deploy:
     name: Deploy website to GitHub Pages
