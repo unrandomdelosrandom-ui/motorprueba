@@ -72,3 +72,29 @@ jobs:
           print('\n===== index.html remaining shell and script tags =====')
           for i,line in enumerate(lines[100:],101): print(f'{i}: {line[:260]}')
           PY
+      - name: Inspect code insertion points and editor markup
+        working-directory: source/GameForge2D/gameforge2d
+        run: |
+          python - <<'PY'
+          from pathlib import Path
+          ranges = {
+            'app/main.js': [(1,125),(250,470)],
+            'engine/runtime.js': [(100,180),(245,385)],
+            'tests/test-ui-structure.cjs': [(1,200)],
+            'tests/test-desktop-build.cjs': [(1,220)]
+          }
+          for name, spans in ranges.items():
+              lines=Path(name).read_text(encoding='utf-8',errors='replace').splitlines()
+              for start,end in spans:
+                  print(f'\n===== {name} lines {start}-{end} =====')
+                  for i in range(start-1,min(end,len(lines))): print(f'{i+1}: {lines[i][:280]}')
+          html=Path('index.html').read_text(encoding='utf-8').splitlines()
+          print('\n===== index.html sprite view and right inspector =====')
+          for start,end in [(80,100),(115,133),(140,160)]:
+              for i in range(start-1,min(end,len(html))): print(f'{i+1}: {html[i][:280]}')
+          css=Path('styles.css').read_text(encoding='utf-8').splitlines()
+          print('\n===== styles.css sprite and layout selectors =====')
+          for i,line in enumerate(css):
+              if any(key in line for key in ('.sprite-editor','.sprite-tools','.sprite-canvas','.sprite-preview','.scene-view','.workspace-tab','.view {')):
+                  print(f'{i+1}: {line[:240]}')
+          PY
