@@ -319,9 +319,9 @@ patchText(path.join(testsDir, 'test-desktop-build.cjs'), function (tests) {
     "assert(fs.existsSync(path.join(root, 'electron/preload.cjs')));",
     "assert(electronMain.includes(\"preload: path.join(__dirname, 'preload.cjs')\"));",
     "assert(electronMain.includes('gameforge:open-in-gimp'));",
-    "assert(electronMain.includes('findGimpExecutable'));
-    assert(electronMain.includes('dialog.showOpenDialog'), 'GIMP integration should provide executable selection');
-    assert(electronMain.includes('cabecera PNG válida'), 'GIMP integration should validate PNG data');",
+    "assert(electronMain.includes('findGimpExecutable'));",
+    "assert(electronMain.includes('dialog.showOpenDialog'), 'GIMP integration should provide executable selection');",
+    "assert(electronMain.includes('cabecera PNG válida'), 'GIMP integration should validate PNG data');",
     "const editorMain = fs.readFileSync(path.join(root, 'app/main.js'), 'utf8');",
     "assert(editorMain.includes('if (isDirty) saveProject()'), 'closing the editor should auto-save instead of cancelling window close');",
     "assert(!editorMain.includes('event.preventDefault(); event.returnValue'), 'beforeunload must not block the X close button');",
