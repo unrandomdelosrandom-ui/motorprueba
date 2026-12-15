@@ -30,14 +30,14 @@ jobs:
           page = Path("site/index.html").read_text(encoding="utf-8")
           if "<!DOCTYPE html>" not in page or "</html>" not in page:
               raise SystemExit("The published page is not a complete HTML document.")
-          if "PochiForge" in page or "pochiforge" in page.lower():
-              raise SystemExit("The page still contains the PochiForge section.")
           if "unrandomdelosrandom-ui/motorprueba" not in page:
               raise SystemExit("The GitHub repository link is missing.")
           if "data-s=\"pochios\"" not in page or "data-s=\"juegos\"" not in page:
               raise SystemExit("Expected Pochi OS or Snake navigation is missing.")
-          print("PASS: standalone website, PochiForge removal, repository link and main sections.")
+          Path("/tmp/backstreet-site.js").write_text(page.split("<script>", 1)[1].split("</script>", 1)[0], encoding="utf-8")
+          print("PASS: standalone website, repository link and main sections.")
           PY
+          node --check /tmp/backstreet-site.js
 
   deploy:
     name: Deploy website to GitHub Pages
@@ -77,7 +77,6 @@ jobs:
 
           - Incluye Backstreet, Pochi OS, Snake, EmulatorJS y las miniaplicaciones retro.
           - Incluye accesos al repositorio y a esta descarga.
-          - PochiForge 11 se ha eliminado de esta versión.
           - El emulador carga su motor desde la CDN de EmulatorJS; requiere conexión para esa parte.
           EOF
       - name: Create or update GitHub Release
