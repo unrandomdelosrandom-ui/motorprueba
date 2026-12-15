@@ -2,6 +2,14 @@
 
 **GameForge 2D is a Windows desktop game editor. The application itself is packaged as `.exe`.** The HTML export is only for the games users create inside the editor.
 
+## Web Backstreet & Pochi OS
+
+- **Web publicada:** https://unrandomdelosrandom-ui.github.io/motorprueba/
+- **Repositorio:** https://github.com/unrandomdelosrandom-ui/motorprueba
+- **Descargar HTML:** https://github.com/unrandomdelosrandom-ui/motorprueba/releases/latest/download/Backstreet-PochiOS-Web.html
+
+La web está en `site/index.html`. GitHub Actions la publica en GitHub Pages y crea/actualiza la Release `web-v1.0.0` con el HTML independiente. La sección PochiForge 11 se ha retirado de esta web.
+
 ## Download the Windows application
 
 After the latest successful GitHub Actions run, open **Actions → GameForge 2D — validate and build Windows desktop EXE → Artifacts** and download either:
