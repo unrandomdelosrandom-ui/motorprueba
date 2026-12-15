@@ -86,8 +86,10 @@ const document = {
 const intervals = new Map();
 let nextTimer = 1;
 const window = { addEventListener() {} };
+const $ = (id) => document.getElementById(id);
 vm.runInNewContext(page.slice(start, end), {
   document,
+  $,
   window,
   setInterval(callback) { const id = nextTimer++; intervals.set(id, callback); return id; },
   clearInterval(id) { intervals.delete(id); }
