@@ -41,3 +41,25 @@ jobs:
                   count += 1
           print(f'Files with renderer/camera references: {count}')
           PY
+      - name: Print renderer implementation and tests
+        working-directory: source/GameForge2D/gameforge2d
+        run: |
+          python - <<'PY'
+          from pathlib import Path
+          for folder in ('engine', 'tests'):
+              print(f'=== FILES: {folder} ===')
+              for p in sorted(Path(folder).glob('*.js')) + sorted(Path(folder).glob('*.cjs')):
+                  print(f'{p} ({p.stat().st_size} bytes)')
+          for name in ('engine/renderer.js', 'engine/runtime.js', 'tests/test-engine.cjs'):
+              p = Path(name)
+              if p.exists():
+                  print(f'\\n===== {name} =====')
+                  lines = p.read_text(encoding='utf-8').splitlines()
+                  if name == 'engine/runtime.js':
+                      ranges = ((1, 180), (235, 330))
+                      for start, end in ranges:
+                          print(f'--- lines {start}-{end} ---')
+                          for i in range(start-1, min(end, len(lines))): print(f'{i+1}: {lines[i]}')
+                  else:
+                      for i, line in enumerate(lines, 1): print(f'{i}: {line}')
+          PY
