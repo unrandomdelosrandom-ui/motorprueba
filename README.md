@@ -9,7 +9,7 @@
 - **Código HTML sin procesar:** https://raw.githubusercontent.com/unrandomdelosrandom-ui/motorprueba/main/site/index.html
 - **URL pública prevista:** https://unrandomdelosrandom-ui.github.io/motorprueba/
 
-La web está en `site/index.html` y se publica por GitHub Pages; no se sube a Releases. Incluye una sección independiente para [RayCast.js 3D](https://github.com/emre-aki/raycast.js), un editor web SpriteLab que exporta spritesheets PNG y una sección de [GIMP](https://github.com/GNOME/gimp) con enlaces a sus descargas y documentación. RayCast.js es un motor 3D distinto del raycast 2D de GameForge; el proyecto original marca sus sprites 2D como trabajo pendiente. GIMP es una aplicación de escritorio separada y no se ejecuta dentro del navegador.
+La web está en `site/index.html` y se publica por GitHub Pages; no se sube a Releases. Incluye una sección independiente que explica el renderizado 3D por raycasting, un editor web SpriteLab que exporta spritesheets PNG y una sección de GIMP con enlaces a sus descargas y documentación. El raycasting 3D se mantiene separado del raycast 2D de GameForge. GIMP es una aplicación de escritorio separada y no se ejecuta dentro del navegador.
 
 Para activar la publicación web, entra una vez en **Settings → Pages** del repositorio y selecciona **GitHub Actions** como fuente de publicación. Después, ejecuta el workflow **Publish Backstreet & Pochi OS website** desde la pestaña Actions; los siguientes cambios de `site/` se publicarán automáticamente.
 
@@ -74,7 +74,7 @@ The game runtime uses camera viewport culling: game objects whose full, rotated 
 
 - **Editor gráfico por capas:** lápiz, borrador, línea, rectángulo, elipse, relleno, cuentagotas, importación de PNG/JPG/WebP y exportación PNG.
 - **GIMP:** la aplicación de escritorio exporta el PNG combinado y lo abre con una instalación local de GIMP; si no lo detecta, permite seleccionar el ejecutable. GIMP no se incluye en GameForge; también puedes exportar el PNG e importarlo manualmente.
-- **Raycast 2D de GameForge:** `raycast(origen, ángulo, distancia)` devuelve el primer objeto alcanzado, el punto de impacto y la distancia. No es el proyecto independiente [RayCast.js 3D](https://github.com/emre-aki/raycast.js).
+- **Raycast 2D de GameForge:** `raycast2D(origen, ángulo, distancia)` devuelve el primer objeto alcanzado, el punto de impacto y la distancia. Es una API interna de colisiones 2D, distinta del renderizado 3D por raycasting descrito en la web.
 - **Entidades e interacción:** `createEnemy`, `createObject`, `createProp`, `createAlly`, `createNPC`, `createConversation`, `interact` y `nextDialogue`.
 - **Cierre:** al cerrar la ventana con la X se guardan automáticamente los cambios locales, sin bloquear el cierre con un aviso.
 
