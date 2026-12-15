@@ -1,0 +1,445 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#008080">
+<meta name="description" content="Backstreet & Pochi OS: una web retro estilo Windows 95 con Backstreet, Pochi OS, Snake y emulador.">
+<title>Backstreet &amp; Pochi OS</title>
+<style>
+*{box-sizing:border-box;font-family:"MS Sans Serif",Tahoma,Verdana,sans-serif}
+html,body{margin:0;min-height:100%}
+body{background:var(--bg,#008080);color:#000;font-size:13px;padding:14px 12px 58px;transition:background .5s}
+button,input,select,textarea{font:inherit}
+.raised{border:2px solid;border-color:#fff #000 #000 #fff;box-shadow:inset 1px 1px 0 #dfdfdf,inset -1px -1px 0 #808080}
+.sunken{border:2px solid;border-color:#808080 #fff #fff #808080}
+.raised:active,.pressed{border-color:#000 #fff #fff #000;box-shadow:inset 1px 1px 0 #808080,inset -1px -1px 0 #fff}
+.win{background:#c0c0c0;padding:3px;margin-bottom:14px}
+.main{max-width:920px;margin:0 auto;animation:open .3s steps(5)}
+@keyframes open{from{transform:scale(.94);opacity:0}}
+.bar{background:linear-gradient(90deg,#000080,#1084d0);color:#fff;padding:3px 5px;font-weight:bold;display:flex;justify-content:space-between;align-items:center;gap:8px;user-select:none}
+.bar .btns{display:flex;gap:2px}
+.bar button{width:19px;height:17px;background:#c0c0c0;padding:0;font-size:11px;font-weight:bold;cursor:pointer;line-height:1;color:#000}
+.body{padding:12px;background:#c0c0c0}
+.btn{background:#c0c0c0;padding:5px 12px;min-width:76px;font-size:12px;cursor:pointer;color:#000;text-decoration:none;display:inline-block;text-align:center}
+.btn.active{border-color:#000 #fff #fff #000;box-shadow:inset 1px 1px 0 #808080,inset -1px -1px 0 #fff;font-weight:bold}
+.btn:disabled{color:#808080;text-shadow:1px 1px #fff;cursor:not-allowed}
+.btn:focus-visible,.start:focus-visible,.menu button:focus-visible,.desk button:focus-visible{outline:1px dotted #000;outline-offset:-4px}
+nav{display:flex;gap:5px;justify-content:center;margin-bottom:10px;flex-wrap:wrap}
+nav .btn{min-width:95px}
+.ticker{background:#000;color:#0f0;font-family:"Courier New",monospace;overflow:hidden;white-space:nowrap;padding:4px 0;margin-bottom:12px}
+.ticker span{display:inline-block;padding-left:100%;animation:tick 30s linear infinite}
+@keyframes tick{to{transform:translateX(-100%)}}
+.section{animation:show .22s steps(4)}
+.section.hidden{display:none}
+@keyframes show{from{opacity:0;transform:translateY(7px)}}
+.panel{background:#fff;padding:10px;margin:10px 0}
+.game-img{max-width:100%;max-height:320px;display:block;margin:10px auto;background:#fff}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(195px,1fr));gap:9px}
+.grid b{color:#000080;font-size:11px;display:block;margin-bottom:3px}
+.progress{height:20px;background:#fff;padding:2px}
+.progress i{display:block;height:100%;width:0;background:repeating-linear-gradient(90deg,#000080 0 10px,transparent 10px 12px);transition:width 1s steps(20)}
+.blink{animation:blink 1s steps(2) infinite;font-weight:bold;color:#c00}
+@keyframes blink{50%{opacity:0}}
+.checks{list-style:none;padding:0;margin:0}
+.checks li{padding:3px 0}
+.checks li:before{content:"☑  ";color:green}
+.checks li.todo:before{content:"☐  ";color:#000}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:10px;background:#fff;padding:8px}
+.row select,.row input[type=file]{padding:4px;font-size:12px;background:#fff;border:2px solid;border-color:#808080 #fff #fff #808080;max-width:100%}
+.hint{background:#ffffcc;padding:7px 10px;margin-bottom:10px}
+#game-container{background:#000;color:#0f0;font-family:"Courier New",monospace;width:100%;height:500px;overflow:hidden}
+#game-container .ph{display:flex;align-items:center;justify-content:center;height:100%;padding:20px;text-align:center;line-height:1.6}
+#game{width:100%;height:100%}
+#snake-wrap{text-align:center}
+#snake{background:#000;display:block;margin:0 auto 8px;max-width:100%;image-rendering:pixelated}
+.pad{display:grid;grid-template-columns:repeat(3,56px);gap:4px;justify-content:center;margin:8px auto}
+.pad .btn{min-width:0;padding:10px 0}
+.desk{max-width:920px;margin:0 auto 12px;display:flex;flex-wrap:wrap;gap:4px}
+.desk button{background:none;border:1px dotted transparent;color:#fff;text-shadow:1px 1px #000;width:78px;padding:4px 2px;font-size:11px;cursor:pointer;animation:pop .25s steps(4) backwards}
+.desk button:hover,.desk button:focus-visible{border-color:#fff;background:#00008055;outline:0}
+.desk button i{display:block;font-style:normal;font-size:30px;line-height:1.2}
+@keyframes pop{from{transform:scale(0)}}
+.taskbar{position:fixed;left:0;right:0;bottom:0;background:#c0c0c0;border-top:2px solid #fff;padding:3px 4px;display:flex;align-items:center;gap:4px;z-index:50}
+.start{background:#c0c0c0;padding:3px 9px;font-weight:bold;font-size:12px;cursor:pointer}
+.task{padding:3px 10px;font-size:12px;max-width:190px;overflow:hidden;white-space:nowrap;text-overflow:ellipsis;background:#c0c0c0;cursor:pointer}
+.clock{margin-left:auto;padding:3px 10px;font-size:12px;text-align:center}
+.menu{position:fixed;left:4px;bottom:36px;width:220px;background:#c0c0c0;padding:3px;z-index:60;display:none}
+.menu.on{display:flex;animation:show .12s steps(3)}
+.menu .side{background:linear-gradient(#000080,#1084d0);width:25px;color:#c0c0c0;font-weight:bold;writing-mode:vertical-rl;transform:rotate(180deg);padding:6px 3px;font-size:15px}
+.menu .items{flex:1}
+.menu button{display:block;width:100%;text-align:left;background:none;border:0;padding:7px 8px;font-size:12px;cursor:pointer;color:#000}
+.menu button:hover{background:#000080;color:#fff}
+.menu hr{border:0;border-top:1px solid #808080;border-bottom:1px solid #fff;margin:3px 0}
+#boot,#off{position:fixed;inset:0;background:#000;color:#c0c0c0;font-family:"Courier New",monospace;padding:24px;z-index:999;display:none;cursor:pointer}
+#boot.on{display:block}
+#boot .pb{width:min(320px,90%);height:18px;border:2px solid #c0c0c0;padding:2px;margin-top:18px}
+#boot .pb i{display:block;height:100%;width:0;background:#c0c0c0}
+#off{align-items:center;justify-content:center;text-align:center;color:#ff9900;font-size:20px}
+#off.on{display:flex}
+.app{position:fixed;margin:0;max-width:94vw;animation:open .22s steps(4);z-index:210}
+.app .body{max-height:70vh;overflow:auto}
+.calc{display:grid;grid-template-columns:repeat(4,1fr);gap:4px}
+.calc .btn{min-width:0;padding:8px 0}
+#ss{display:none;position:fixed;inset:0;width:100%;height:100%;background:#000;z-index:998}
+.repo-link{font-weight:bold}
+footer{max-width:920px;margin:12px auto;color:#fff;text-shadow:1px 1px #000;text-align:center;font-size:11px}
+a{color:#000080}
+@media(max-width:600px){#game-container{height:350px}nav .btn{flex:1 1 43%}.desk{justify-content:center}.desk button{width:70px}}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<div id="boot"><div id="bootlog"></div><div class="pb"><i id="bootbar"></i></div><p style="margin-top:20px;opacity:.65">Pulsa cualquier tecla para continuar</p></div>
+<div id="off"><div>Ya puede apagar el equipo con seguridad.<br><small style="font-size:13px;color:#999">(pulsa para reiniciar)</small></div></div>
+<canvas id="ss"></canvas>
+
+<div class="desk" id="desk">
+  <button type="button" data-app="mipc"><i>🖥️</i>Mi PC</button>
+  <button type="button" data-go="backstreet"><i>🎮</i>Backstreet</button>
+  <button type="button" data-go="pochios"><i>🐧</i>Pochi OS</button>
+  <button type="button" data-go="juegos"><i>🐍</i>Snake</button>
+  <button type="button" data-go="emulador"><i>🕹️</i>Emulador</button>
+  <button type="button" data-go="contacto"><i>✉️</i>Contacto</button>
+  <button type="button" data-app="notas"><i>📝</i>Bloc de notas</button>
+  <button type="button" data-app="calc"><i>🧮</i>Calculadora</button>
+  <button type="button" data-app="paint"><i>🎨</i>Paint</button>
+  <button type="button" data-app="cmd"><i>⌨️</i>MS-DOS</button>
+  <button type="button" data-app="papelera"><i>🗑️</i>Papelera</button>
+  <button type="button" data-app="repo"><i>🐙</i>Repositorio</button>
+</div>
+
+<div class="win main" id="mainwin">
+  <div class="bar"><span>💾 Backstreet &amp; Pochi OS</span><div class="btns">
+    <button type="button" class="raised" onclick="winAct('min')" title="Minimizar">_</button>
+    <button type="button" class="raised" onclick="winAct('max')" title="Maximizar">□</button>
+    <button type="button" class="raised" onclick="winAct('close')" title="Cerrar">×</button>
+  </div></div>
+  <div class="body">
+    <nav id="nav">
+      <button type="button" class="btn raised active" data-s="backstreet">BACKSTREET</button>
+      <button type="button" class="btn raised" data-s="pochios">POCHI OS</button>
+      <button type="button" class="btn raised" data-s="juegos">JUEGOS</button>
+      <button type="button" class="btn raised" data-s="emulador">EMULADOR</button>
+      <button type="button" class="btn raised" data-s="contacto">CONTACTO</button>
+      <a class="btn raised repo-link" href="https://github.com/unrandomdelosrandom-ui/motorprueba" target="_blank" rel="noopener">REPOSITORIO ↗</a>
+      <a class="btn raised" href="https://github.com/unrandomdelosrandom-ui/motorprueba/releases/latest/download/Backstreet-PochiOS-Web.html">DESCARGAR HTML</a>
+    </nav>
+    <div class="ticker sunken"><span>★ Backstreet llega pronto a itch.io ★ Pochi OS en desarrollo ★ Juegos y herramientas retro ★ Código y versiones en GitHub ★</span></div>
+
+    <section id="backstreet" class="section">
+      <div class="win"><div class="bar"><span>Backstreet.exe</span></div><div class="body">
+        <p>Un videojuego indie hecho para PCs de bajos recursos, para jugar solo o con amigos. <span class="blink">Próximamente</span> en itch.io, gratuito con opción de donar.</p>
+        <img src="./Backstreet.png" alt="Backstreet" class="game-img sunken" onerror="this.onerror=null;this.style.display='none'">
+        <h3 style="margin:10px 0 6px">Estado del desarrollo</h3>
+        <div class="progress sunken" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="5"><i data-w="5%"></i></div>
+        <small>Desarrollo al 5%. El progreso mostrado es orientativo.</small>
+        <h3 style="margin:14px 0 6px">Requisitos del sistema</h3>
+        <div class="panel sunken"><div class="grid">
+          <div><b>PROCESADOR</b>Intel Core 2 Duo @ 2.0 GHz o AMD equivalente</div>
+          <div><b>MEMORIA RAM</b>4 GB DDR2</div>
+          <div><b>GRÁFICOS</b>OpenGL 3.3, 512 MB VRAM, 640×480 mínimo</div>
+          <div><b>ALMACENAMIENTO</b>10 GB disponibles</div>
+          <div><b>SISTEMA OPERATIVO</b>Windows 7/8/10/11 (64 bits) o Linux (64 bits)</div>
+          <div><b>DIRECTX</b>No necesario (usa OpenGL)</div>
+        </div></div>
+        <div class="panel sunken"><b>¿Corre en tu PC?</b>
+          <p style="margin:6px 0">Memoria RAM de tu equipo:
+            <select id="ramsel"><option value="">Elige</option><option value="2">2 GB o menos</option><option value="4">4 GB</option><option value="8">8 GB o más</option></select>
+          </p><p id="ramres" style="margin:0"></p>
+        </div>
+      </div></div>
+    </section>
+
+    <section id="pochios" class="section hidden">
+      <div class="win"><div class="bar"><span>PochiOS.iso</span></div><div class="body">
+        <p>Una distribución Linux de escritorio orientada a gaming y al uso diario.</p>
+        <img src="./PochiOS.png" alt="Pochi OS" class="game-img sunken" onerror="this.onerror=null;this.style.display='none'">
+        <p>La idea es incluir herramientas listas para jugar y trabajar:</p>
+        <div class="panel sunken"><ul class="checks">
+          <li>Steam como aplicación opcional</li>
+          <li>Prism Launcher para Minecraft</li>
+          <li>Instalación guiada de controladores gráficos</li>
+          <li class="todo">Publicación de la ISO (en desarrollo)</li>
+        </ul></div>
+        <button type="button" class="btn raised" disabled>Descargar ISO</button>
+        <p style="margin-top:10px">La descarga estará disponible cuando la ISO esté publicada.</p>
+      </div></div>
+    </section>
+
+    <section id="juegos" class="section hidden">
+      <div class="win"><div class="bar"><span>Snake.exe</span></div><div class="body" id="snake-wrap">
+        <p style="margin-top:0">Usa las flechas o WASD. Pulsa Jugar para empezar.</p>
+        <canvas id="snake" width="300" height="300" class="sunken"></canvas>
+        <div>Puntos: <b id="sc">0</b> &nbsp; Récord: <b id="best">0</b></div>
+        <div class="pad">
+          <span></span><button type="button" class="btn raised" data-d="u">▲</button><span></span>
+          <button type="button" class="btn raised" data-d="l">◀</button><button type="button" class="btn raised" data-d="d">▼</button><button type="button" class="btn raised" data-d="r">▶</button>
+        </div>
+        <button type="button" class="btn raised" id="play">Jugar</button>
+      </div></div>
+    </section>
+
+    <section id="emulador" class="section hidden">
+      <div class="win"><div class="bar"><span>Emulador multiconsola (EmulatorJS)</span></div><div class="body">
+        <div class="hint sunken">Carga una ROM propia y compatible. El archivo se procesa localmente en el navegador; el emulador se carga desde su CDN.</div>
+        <div class="row sunken">
+          <label for="system-select"><b>Sistema:</b></label>
+          <select id="system-select">
+            <option value="nes">NES / Famicom</option><option value="snes">SNES / Super Famicom</option>
+            <option value="n64">Nintendo 64</option><option value="gb">Game Boy / Color</option>
+            <option value="gba" selected>Game Boy Advance</option><option value="nds">Nintendo DS</option>
+            <option value="vb">Virtual Boy</option><option value="psx">PlayStation 1</option>
+            <option value="psp">PSP</option><option value="segaMD">Mega Drive / Genesis</option>
+            <option value="segaMS">Master System</option><option value="segaGG">Game Gear</option>
+            <option value="segaSaturn">Sega Saturn</option><option value="arcade">Arcade</option>
+            <option value="atari2600">Atari 2600</option><option value="pce">PC Engine / TurboGrafx-16</option>
+            <option value="ws">WonderSwan</option>
+          </select>
+          <input type="file" id="rom-input" accept=".nes,.snes,.smc,.sfc,.n64,.z64,.v64,.gb,.gbc,.gba,.nds,.vb,.bin,.cue,.iso,.chd,.pbp,.md,.gen,.smd,.sms,.gg,.zip,.7z">
+          <button type="button" class="btn raised" id="btn-fs" disabled>Pantalla completa</button>
+          <button type="button" class="btn raised" id="btn-unload" disabled>Cerrar ROM</button>
+        </div>
+        <div id="game-container" class="sunken"><div class="ph">Selecciona un sistema y carga un archivo ROM compatible para comenzar.</div></div>
+      </div></div>
+    </section>
+
+    <section id="contacto" class="section hidden">
+      <div class="win"><div class="bar"><span>Contacto</span></div><div class="body">
+        <p>¿Dudas sobre Backstreet o Pochi OS? Encuéntranos aquí:</p>
+        <div style="display:flex;flex-wrap:wrap;gap:10px">
+          <a class="btn raised" target="_blank" rel="noopener" href="https://www.instagram.com/pochiclash/">Instagram: Pochiclash</a>
+          <a class="btn raised" target="_blank" rel="noopener" href="https://www.tiktok.com/@pochiclash">TikTok: @PochiClash</a>
+          <a class="btn raised" target="_blank" rel="noopener" href="https://github.com/unrandomdelosrandom-ui/motorprueba">GitHub: repositorio</a>
+        </div>
+        <p style="margin-top:14px">Visitas desde este navegador: <b id="visits">1</b></p>
+      </div></div>
+    </section>
+  </div>
+</div>
+
+<div class="menu win raised" id="menu"><div class="side">Pochi OS</div><div class="items">
+  <button type="button" data-go="backstreet">🎮 Backstreet</button>
+  <button type="button" data-go="pochios">🐧 Pochi OS</button>
+  <button type="button" data-go="juegos">🐍 Juegos</button>
+  <button type="button" data-go="emulador">🕹️ Emulador</button>
+  <button type="button" data-go="contacto">✉️ Contacto</button>
+  <hr>
+  <button type="button" data-app="notas">📝 Bloc de notas</button>
+  <button type="button" data-app="calc">🧮 Calculadora</button>
+  <button type="button" data-app="paint">🎨 Paint</button>
+  <button type="button" data-app="cmd">⌨ MS-DOS</button>
+  <button type="button" data-app="repo">🐙 Repositorio</button>
+  <hr>
+  <button type="button" id="m-bg">🎨 Cambiar fondo</button>
+  <button type="button" id="m-about">❔ Acerca de...</button>
+  <button type="button" id="m-off">⏻ Apagar...</button>
+</div></div>
+
+<div class="taskbar">
+  <button type="button" class="start raised" id="start">▣ Inicio</button>
+  <button type="button" class="task sunken pressed" id="task">Backstreet.exe</button>
+  <div class="clock sunken" id="clock">--:--</div>
+</div>
+<footer>Backstreet &amp; Pochi OS · <a href="https://github.com/unrandomdelosrandom-ui/motorprueba" target="_blank" rel="noopener">Repositorio GitHub</a> · <a href="https://github.com/unrandomdelosrandom-ui/motorprueba/releases/latest/download/Backstreet-PochiOS-Web.html">Descargar esta web (HTML)</a></footer>
+
+<script>
+(function(){
+  "use strict";
+  var $=function(id){return document.getElementById(id);};
+  var REPO="https://github.com/unrandomdelosrandom-ui/motorprueba";
+  var RELEASE="https://github.com/unrandomdelosrandom-ui/motorprueba/releases/latest/download/Backstreet-PochiOS-Web.html";
+  var store={
+    get:function(k,d){try{var v=localStorage.getItem(k);return v===null?d:v;}catch(e){return d;}},
+    set:function(k,v){try{localStorage.setItem(k,v);}catch(e){}}
+  };
+  var names={backstreet:"Backstreet.exe",pochios:"PochiOS.iso",juegos:"Snake.exe",emulador:"Emulador",contacto:"Contacto"};
+  function go(id){
+    document.querySelectorAll(".section").forEach(function(s){s.classList.add("hidden");});
+    var section=$(id);if(!section)return;section.classList.remove("hidden");
+    document.querySelectorAll("#nav [data-s]").forEach(function(b){b.classList.toggle("active",b.dataset.s===id);});
+    $("task").textContent=names[id]||id;
+    document.querySelectorAll(".progress i").forEach(function(p){p.style.width=id==="backstreet"?p.dataset.w:"0";});
+    if(id!=="juegos")stopSnake();
+    $("menu").classList.remove("on");
+  }
+  $("nav").addEventListener("click",function(e){var b=e.target.closest("[data-s]");if(b)go(b.dataset.s);});
+  document.querySelectorAll("[data-go]").forEach(function(b){b.addEventListener("click",function(){go(b.dataset.go);});});
+  window.winAct=function(action){
+    var w=$("mainwin");
+    if(action==="close"){w.style.display="none";$("task").classList.remove("pressed");}
+    else if(action==="max"){w.style.maxWidth=w.style.maxWidth==="100%"?"920px":"100%";}
+    else{w.style.display="none";$("task").classList.remove("pressed");}
+  };
+  $("task").addEventListener("click",function(){$("mainwin").style.display="";$("task").classList.add("pressed");});
+  $("start").addEventListener("click",function(e){e.stopPropagation();$("menu").classList.toggle("on");});
+  document.addEventListener("click",function(e){if(!$("menu").contains(e.target))$("menu").classList.remove("on");});
+  var bgs=["#008080","#3a6ea5","#2d2d2d","#800080","#2e7d32"],bi=parseInt(store.get("bg","0"),10)||0;
+  function applyBg(){document.body.style.setProperty("--bg",bgs[bi%bgs.length]);}applyBg();
+  $("m-bg").onclick=function(){bi=(bi+1)%bgs.length;store.set("bg",String(bi));applyBg();};
+  $("m-about").onclick=function(){alert("Backstreet & Pochi OS\nWin95 Edition\n\nWeb retro independiente.");$("menu").classList.remove("on");};
+  $("m-off").onclick=function(){$("menu").classList.remove("on");$("off").classList.add("on");};
+  $("off").onclick=function(){$("off").classList.remove("on");$("mainwin").style.display="";};
+  function tick(){var d=new Date(),p=function(n){return n<10?"0"+n:n;};$("clock").textContent=p(d.getHours())+":"+p(d.getMinutes())+":"+p(d.getSeconds());$("clock").title=d.toLocaleDateString("es-ES");}
+  tick();setInterval(tick,1000);
+  var visits=(parseInt(store.get("visits","0"),10)||0)+1;store.set("visits",String(visits));$("visits").textContent=String(visits);
+  $("ramsel").onchange=function(){var r=this.value,t=$("ramres");t.textContent=r===""?"":(r==="2"?"Con 2 GB puede quedarse corto: el mínimo indicado es 4 GB.":"Cumples el mínimo de RAM indicado.");};
+  var bootLines=["Pochi BIOS","Comprobando memoria... OK","Detectando teclado... OK","Cargando Backstreet & Pochi OS..."];
+  function boot(){
+    var el=$("boot"),log=$("bootlog"),bar=$("bootbar"),i=0,done=false,t;
+    try{if(sessionStorage.getItem("backstreet-booted")==="1")return;sessionStorage.setItem("backstreet-booted","1");}catch(e){}
+    el.classList.add("on");
+    function finish(){if(done)return;done=true;clearInterval(t);el.classList.remove("on");document.removeEventListener("keydown",finish);go("backstreet");}
+    t=setInterval(function(){if(i<bootLines.length)log.textContent+=bootLines[i]+"\n";i++;bar.style.width=Math.min(100,i*100/(bootLines.length+2))+"%";if(i>bootLines.length+1)finish();},400);
+    el.addEventListener("click",finish,{once:true});document.addEventListener("keydown",finish);
+  }
+  boot();
+
+  // Snake
+  var cv=$("snake"),cx=cv.getContext("2d"),G=15,N=20,sn=[],dir={x:1,y:0},nextDir={x:1,y:0},food={x:5,y:5},score=0,snakeTimer=null;
+  var best=parseInt(store.get("best","0"),10)||0;$("best").textContent=best;
+  function spawnFood(){do{food={x:Math.floor(Math.random()*N),y:Math.floor(Math.random()*N)};}while(sn.some(function(s){return s.x===food.x&&s.y===food.y;}));}
+  function drawSnake(){
+    cx.fillStyle="#000";cx.fillRect(0,0,300,300);cx.fillStyle="#f00";cx.fillRect(food.x*G+2,food.y*G+2,G-4,G-4);
+    sn.forEach(function(s,i){cx.fillStyle=i?"#0a0":"#0f0";cx.fillRect(s.x*G+1,s.y*G+1,G-2,G-2);});
+  }
+  function stopSnake(){if(snakeTimer){clearInterval(snakeTimer);snakeTimer=null;}}
+  function snakeStep(){
+    dir=nextDir;var h={x:sn[0].x+dir.x,y:sn[0].y+dir.y};
+    if(h.x<0||h.y<0||h.x>=N||h.y>=N||sn.some(function(s){return s.x===h.x&&s.y===h.y;})){
+      stopSnake();cx.fillStyle="#ff0";cx.font="bold 22px monospace";cx.textAlign="center";cx.fillText("GAME OVER",150,150);$("play").textContent="Jugar otra vez";return;
+    }
+    sn.unshift(h);
+    if(h.x===food.x&&h.y===food.y){score++;$("sc").textContent=score;if(score>best){best=score;store.set("best",String(best));$("best").textContent=best;}spawnFood();}else sn.pop();
+    drawSnake();
+  }
+  function startSnake(){stopSnake();sn=[{x:10,y:10},{x:9,y:10},{x:8,y:10}];dir=nextDir={x:1,y:0};score=0;$("sc").textContent="0";spawnFood();drawSnake();snakeTimer=setInterval(snakeStep,110);$("play").textContent="Reiniciar";}
+  $("play").onclick=startSnake;
+  var dirs={u:{x:0,y:-1},d:{x:0,y:1},l:{x:-1,y:0},r:{x:1,y:0}};
+  function turn(k){var d=dirs[k];if(d&&snakeTimer&&!(d.x===-dir.x&&d.y===-dir.y))nextDir=d;}
+  document.querySelectorAll("[data-d]").forEach(function(b){b.onclick=function(){turn(b.dataset.d);};});
+  document.addEventListener("keydown",function(e){var k={ArrowUp:"u",ArrowDown:"d",ArrowLeft:"l",ArrowRight:"r",w:"u",s:"d",a:"l",d:"r"}[e.key];if(k&&snakeTimer){e.preventDefault();turn(k);}});
+  sn=[{x:10,y:10}];drawSnake();
+
+  // EmulatorJS frontend. ROM files are supplied by the user.
+  var romUrl=null;
+  function closeRom(silent){
+    try{if(window.EJS_emulator&&window.EJS_emulator.pause)window.EJS_emulator.pause();}catch(e){}
+    window.EJS_emulator=null;
+    var old=document.querySelector("script[data-ejs-loader]");if(old)old.remove();
+    if(romUrl){URL.revokeObjectURL(romUrl);romUrl=null;}
+    if(silent)return;
+    $("game-container").innerHTML='<div class="ph">Selecciona un sistema y carga un archivo ROM compatible para comenzar.</div>';
+    $("btn-fs").disabled=$("btn-unload").disabled=true;$("rom-input").value="";
+  }
+  $("rom-input").onchange=function(e){
+    var file=e.target.files&&e.target.files[0];if(!file)return;
+    closeRom(true);
+    var core=$("system-select").value,container=$("game-container");
+    if(core==="psp"&&!window.crossOriginIsolated){container.innerHTML='<div class="ph">PSP necesita SharedArrayBuffer. Para activarlo, el sitio debe servir los encabezados de aislamiento correspondientes. Prueba otro sistema mientras tanto.</div>';$("rom-input").value="";return;}
+    container.innerHTML='<div id="game"></div>';romUrl=URL.createObjectURL(file);
+    window.EJS_threads=core==="psp";window.EJS_player="#game";window.EJS_core=core;window.EJS_gameUrl=romUrl;
+    window.EJS_pathtodata="https://cdn.emulatorjs.org/stable/data/";window.EJS_gameName=file.name;window.EJS_startOnLoaded=true;window.EJS_language="es-ES";
+    window.EJS_defaultOptions={"save-state-location":"browser","fullscreen":true};
+    var s=document.createElement("script");s.src="https://cdn.emulatorjs.org/stable/data/loader.js?"+Date.now();s.dataset.ejsLoader="1";
+    s.onerror=function(){container.innerHTML='<div class="ph">No se pudo cargar EmulatorJS. Comprueba tu conexión e inténtalo de nuevo.</div>';};
+    document.body.appendChild(s);$("btn-fs").disabled=$("btn-unload").disabled=false;
+  };
+  $("btn-unload").onclick=function(){closeRom(false);};
+  $("btn-fs").onclick=function(){var el=$("game")||$("game-container");if(!document.fullscreenElement){if(el.requestFullscreen)el.requestFullscreen();}else if(document.exitFullscreen)document.exitFullscreen();};
+
+  // Desktop mini-apps
+  var zTop=220,nApp=0;
+  function make(tag,css,text){var e=document.createElement(tag);if(css)e.style.cssText=css;if(text!==undefined)e.textContent=text;return e;}
+  function drag(win,bar){
+    var sx,sy,ox,oy,moving=false;bar.style.touchAction="none";
+    bar.addEventListener("pointerdown",function(e){if(e.target.tagName==="BUTTON")return;moving=true;sx=e.clientX;sy=e.clientY;ox=win.offsetLeft;oy=win.offsetTop;bar.setPointerCapture(e.pointerId);win.style.zIndex=String(++zTop);});
+    bar.addEventListener("pointermove",function(e){if(!moving)return;win.style.left=Math.max(0,ox+e.clientX-sx)+"px";win.style.top=Math.max(0,oy+e.clientY-sy)+"px";});
+    bar.addEventListener("pointerup",function(){moving=false;});bar.addEventListener("pointercancel",function(){moving=false;});
+  }
+  var apps={
+    notas:{icon:"📝",title:"Bloc de notas",width:310,build:function(body){
+      var t=make("textarea","width:100%;height:190px;resize:vertical;font-family:monospace");t.className="sunken";t.value=store.get("nota","");t.oninput=function(){store.set("nota",t.value);};body.appendChild(t);
+    }},
+    calc:{icon:"🧮",title:"Calculadora",width:240,build:function(body){
+      var display=make("input","width:100%;text-align:right;font-size:18px;margin-bottom:6px;padding:5px");display.readOnly=true;display.className="sunken";body.appendChild(display);
+      var grid=make("div");grid.className="calc";body.appendChild(grid);
+      "7 8 9 / 4 5 6 * 1 2 3 - 0 . = + C".split(" ").forEach(function(k){
+        var b=make("button","",k);b.type="button";b.className="btn raised";
+        b.onclick=function(){
+          if(k==="C"){display.value="";return;}
+          if(k==="="){try{if(/^[0-9+\-*/. ()]+$/.test(display.value)&&display.value.trim())display.value=String(Function('"use strict";return ('+display.value+')')());else display.value="Error";}catch(e){display.value="Error";}return;}
+          if(display.value==="Error")display.value="";display.value+=k;
+        };grid.appendChild(b);
+      });
+    }},
+    paint:{icon:"🎨",title:"Paint",width:335,build:function(body){
+      var c=make("canvas","background:#fff;touch-action:none;max-width:100%;display:block;margin-bottom:6px");c.width=300;c.height=200;c.className="sunken";body.appendChild(c);
+      var ctx=c.getContext("2d"),color="#000",size=3,drawing=false,tools=make("div","display:flex;gap:4px;flex-wrap:wrap;align-items:center");
+      ["#000","#f00","#0a0","#00f","#fd0","#f0f","#fff"].forEach(function(col){var b=make("button","width:22px;height:22px;cursor:pointer;background:"+col);b.type="button";b.className="raised";b.onclick=function(){color=col;};tools.appendChild(b);});
+      var range=make("input");range.type="range";range.min=1;range.max=14;range.value=3;range.oninput=function(){size=Number(range.value);};tools.appendChild(range);
+      var clear=make("button","","Borrar");clear.type="button";clear.className="btn raised";clear.onclick=function(){ctx.clearRect(0,0,300,200);};tools.appendChild(clear);
+      var save=make("button","","Guardar PNG");save.type="button";save.className="btn raised";save.onclick=function(){var a=document.createElement("a");a.href=c.toDataURL("image/png");a.download="paint.png";a.click();};tools.appendChild(save);body.appendChild(tools);
+      function pos(e){var r=c.getBoundingClientRect();return[(e.clientX-r.left)*300/r.width,(e.clientY-r.top)*200/r.height];}
+      c.onpointerdown=function(e){drawing=true;c.setPointerCapture(e.pointerId);var p=pos(e);ctx.beginPath();ctx.moveTo(p[0],p[1]);ctx.lineTo(p[0]+.1,p[1]);ctx.strokeStyle=color;ctx.lineWidth=size;ctx.lineCap="round";ctx.stroke();};
+      c.onpointermove=function(e){if(!drawing)return;var p=pos(e);ctx.strokeStyle=color;ctx.lineWidth=size;ctx.lineTo(p[0],p[1]);ctx.stroke();};
+      c.onpointerup=c.onpointercancel=function(){drawing=false;};
+    }},
+    mipc:{icon:"🖥️",title:"Mi PC",width:320,build:function(body){
+      var rows=[["Pantalla",screen.width+"×"+screen.height],["Núcleos CPU",navigator.hardwareConcurrency||"?"],["RAM aproximada",navigator.deviceMemory?navigator.deviceMemory+" GB":"No disponible"],["Idioma",navigator.language],["Conexión",navigator.onLine?"En línea":"Sin conexión"],["Aislamiento PSP",window.crossOriginIsolated?"Sí":"No"]];
+      var panel=make("div","line-height:1.8");panel.className="panel sunken";rows.forEach(function(r){var line=make("div");line.appendChild(make("b","",r[0]+": "));line.appendChild(document.createTextNode(r[1]));panel.appendChild(line);});body.appendChild(panel);
+    }},
+    papelera:{icon:"🗑️",title:"Papelera",width:285,build:function(body){
+      var panel=make("div","min-height:90px");panel.className="panel sunken";["bug_final_final2.exe","version_antigua.zip","motivacion.txt"].forEach(function(n){panel.appendChild(make("div","","📄 "+n));});body.appendChild(panel);
+      var empty=make("button","","Vaciar papelera");empty.type="button";empty.className="btn raised";empty.onclick=function(){panel.textContent="La papelera está vacía.";};body.appendChild(empty);
+    }},
+    cmd:{icon:"⌨",title:"MS-DOS",width:350,build:function(body){
+      var output=make("div","background:#000;color:#0f0;font-family:monospace;height:190px;overflow:auto;padding:7px;white-space:pre-wrap"),input=make("input","width:100%;background:#000;color:#0f0;font-family:monospace;border:0;padding:7px;outline:0");
+      output.textContent="Pochi OS [versión web]\nEscribe help para ver los comandos.\n\n";input.placeholder="C:\\> ";body.append(output,input);
+      var commands={
+        help:function(){return"help ver date dir cls backstreet pochi snake repo exit";},
+        ver:function(){return"Backstreet & Pochi OS · Win95 Edition";},
+        date:function(){return new Date().toLocaleString("es-ES");},
+        dir:function(){return"Backstreet.exe\nPochiOS.iso\nSnake.exe\nindex.html";},
+        backstreet:function(){go("backstreet");return"Abriendo Backstreet...";},
+        pochi:function(){go("pochios");return"Abriendo Pochi OS...";},
+        snake:function(){go("juegos");return"Abriendo Snake...";},
+        repo:function(){window.open(REPO,"_blank","noopener");return"Abriendo GitHub...";},
+        cls:function(){output.textContent="";return"";}
+      };
+      input.onkeydown=function(e){if(e.key!=="Enter")return;var line=input.value.trim(),command=line.split(" ")[0].toLowerCase(),result;
+        output.textContent+="C:\\> "+line+"\n";
+        if(command==="echo")result=line.slice(5);else if(command==="exit"){input.closest(".app").remove();return;}else result=commands[command]?commands[command]():(command?"Comando no reconocido: "+command:"");
+        if(result)output.textContent+=result+"\n";input.value="";output.scrollTop=output.scrollHeight;
+      };
+    }},
+    repo:{icon:"🐙",title:"Repositorio GitHub",width:310,build:function(body){
+      body.appendChild(make("p","","Código fuente y versiones publicadas de Backstreet & Pochi OS."));
+      var link=make("a");link.href=REPO;link.target="_blank";link.rel="noopener";link.className="btn raised";link.textContent="Abrir repositorio";body.appendChild(link);
+      var download=make("a");download.href=RELEASE;download.className="btn raised";download.style.marginLeft="6px";download.textContent="Descargar HTML";body.appendChild(download);
+    }}
+  };
+  function openApp(id){
+    var existing=document.querySelector('.app[data-app="'+id+'"]');if(existing){existing.style.zIndex=String(++zTop);return;}
+    var app=apps[id];if(!app)return;
+    var win=make("div");win.className="win app raised";win.dataset.app=id;
+    win.style.left=(20+(nApp*26)%140)+"px";win.style.top=(70+(nApp*24)%130)+"px";win.style.width=app.width+"px";win.style.zIndex=String(++zTop);nApp++;
+    var bar=make("div");bar.className="bar";bar.appendChild(make("span","",app.icon+" "+app.title));
+    var controls=make("div");controls.className="btns";var close=make("button","","×");close.type="button";close.className="raised";controls.appendChild(close);bar.appendChild(controls);
+    var body=make("div");body.className="body";win.append(bar,body);document.body.appendChild(win);
+    close.onclick=function(){win.remove();};win.addEventListener("pointerdown",function(){win.style.zIndex=String(++zTop);});drag(win,bar);app.build(body);
+  }
+  document.querySelectorAll("[data-app]").forEach(function(b){b.addEventListener("click",function(){openApp(b.dataset.app);$("menu").classList.remove("on");});});
+
+  // Screensaver
+  var ss=$("ss"),ssCtx=ss.getContext("2d"),ssTimer=null,ssFrame=0,bx=40,by=65,vx=2.2,vy=1.8,hue=0;
+  function stopSaver(){if(ssFrame){cancelAnimationFrame(ssFrame);ssFrame=0;}ss.style.display="none";}
+  function drawSaver(){ssCtx.fillStyle="rgba(0,0,0,.15)";ssCtx.fillRect(0,0,ss.width,ss.height);bx+=vx;by+=vy;if(bx<0||bx>ss.width-170)vx=-vx;if(by<28||by>ss.height)vy=-vy;hue=(hue+2)%360;ssCtx.fillStyle="hsl("+hue+",100%,60%)";ssCtx.font="bold 28px monospace";ssCtx.fillText("BACKSTREET",bx,by);ssFrame=requestAnimationFrame(drawSaver);}
+  function startSaver(){if(romUrl||window.matchMedia("(prefers-reduced-motion: reduce)").matches)return;ss.width=innerWidth;ss.height=innerHeight;bx=35;by=60;vx=2.2;vy=1.8;hue=0;ss.style.display="block";drawSaver();}
+  function resetSaver(){stopSaver();clearTimeout(ssTimer);ssTimer=setTimeout(startSaver,60000);}
+  ["pointerdown","keydown","touchstart"].forEach(function(ev){document.addEventListener(ev,resetSaver,{passive:true});});
+  ss.addEventListener("click",resetSaver);resetSaver();
+})();
+</script>
+</body>
+</html>
