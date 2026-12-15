@@ -22,6 +22,8 @@ To reconstruct the source locally:
 cat .source/source-*.b64 | base64 --decode > GameForge2D-v0.2.1-source.tar.xz
 tar -xJf GameForge2D-v0.2.1-source.tar.xz
 node scripts/apply-viewport-culling.cjs GameForge2D/gameforge2d
+node scripts/apply-advanced-engine.cjs GameForge2D/gameforge2d
+node scripts/apply-advanced-ui.cjs GameForge2D/gameforge2d
 cd GameForge2D/gameforge2d
 npm install
 npm test
@@ -34,6 +36,8 @@ $b64 = ($parts | ForEach-Object { Get-Content $_.FullName -Raw }) -join ''
 [IO.File]::WriteAllBytes('GameForge2D-v0.2.1-source.tar.xz', [Convert]::FromBase64String($b64))
 tar -xJf GameForge2D-v0.2.1-source.tar.xz
 node scripts/apply-viewport-culling.cjs GameForge2D/gameforge2d
+node scripts/apply-advanced-engine.cjs GameForge2D/gameforge2d
+node scripts/apply-advanced-ui.cjs GameForge2D/gameforge2d
 cd GameForge2D/gameforge2d
 npm install
 npm test
@@ -52,6 +56,14 @@ On every push to `main` and every pull request, the workflow:
 ## Rendering optimization
 
 The game runtime uses camera viewport culling: game objects whose full, rotated and scaled bounds are outside the visible camera area are skipped by the renderer. Partially visible objects are still drawn. Off-screen objects remain in the scene and continue updating, animating and participating in physics; only their rendering is skipped.
+
+## Gráficos, Raycast y cierre de ventana
+
+- **Editor gráfico por capas:** lápiz, borrador, línea, rectángulo, elipse, relleno, cuentagotas, importación de PNG/JPG/WebP y exportación PNG.
+- **GIMP:** permite enviar el PNG combinado a una instalación local detectada de GIMP. GIMP no se incluye en GameForge; también puedes exportar el PNG e importarlo manualmente.
+- **Raycast:** `raycast(origen, ángulo, distancia)` devuelve el primer objeto alcanzado, el punto de impacto y la distancia.
+- **Entidades e interacción:** `createEnemy`, `createObject`, `createProp`, `createAlly`, `createNPC`, `createConversation`, `interact` y `nextDialogue`.
+- **Cierre:** al cerrar la ventana con la X se guardan automáticamente los cambios locales, sin bloquear el cierre con un aviso.
 
 ## Language support
 
