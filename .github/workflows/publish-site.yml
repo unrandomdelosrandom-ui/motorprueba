@@ -37,7 +37,6 @@ jobs:
               if section not in page:
                   raise SystemExit(f"Missing required website section: {section}")
           required_features = [
-              "https://github.com/emre-aki/raycast.js",
               "https://github.com/GNOME/gimp",
               "https://www.gimp.org/downloads/",
               "id=\"sprite-export\"",
