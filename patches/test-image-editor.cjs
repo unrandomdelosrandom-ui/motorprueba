@@ -15,6 +15,8 @@ class FakeElement {
     this.dataset = {}; this.listeners = {}; this.children = []; this.width = 512; this.height = 512;
     this.classList = { toggle() {}, add() {}, remove() {} };
   }
+  set innerHTML(value) { this._innerHTML = value; this.children = []; }
+  get innerHTML() { return this._innerHTML || ''; }
   addEventListener(name, fn) { (this.listeners[name] ||= []).push(fn); }
   click(event = {}) { for (const fn of this.listeners.click || []) fn({ preventDefault() {}, ...event }); }
   dispatch(name, event = {}) { for (const fn of this.listeners[name] || []) fn({ preventDefault() {}, ...event }); }
