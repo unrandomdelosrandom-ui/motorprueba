@@ -136,7 +136,7 @@ patchText(path.join(engineDir, 'runtime.js'), function (runtime) {
     ''
   ].join('\n');
   if (!runtime.includes('    raycast2D(origin, angle, maxDistance = 400, options = {}) {')) {
-    runtime = replaceOnce(runtime, '    createAPI() {\n', methods + '    createAPI() {\n', 'raycast and interaction methods');
+    runtime = replaceOnce(runtime, '    createAPI() {\n', methods + '    createAPI() {\n', '2D raycast helper and interaction methods');
   }
 
   const oldEnemy = "        createEnemy: (options = {}) => engine.createObject({ color: '#fb7185', tag: 'enemy', collider: 'circle', ...options }),\n";
@@ -162,7 +162,7 @@ patchText(path.join(engineDir, 'runtime.js'), function (runtime) {
     ''
   ].join('\n') + '\n';
   if (!runtime.includes('createAlly: (options = {})')) {
-    runtime = replaceOnce(runtime, oldEnemy, newEntityApi, 'Raycast entity API');
+    runtime = replaceOnce(runtime, oldEnemy, newEntityApi, 'entity helper API');
   }
   return runtime;
 });
@@ -279,11 +279,11 @@ patchText(path.join(electronDir, 'main.cjs'), function (main) {
   return main;
 });
 
-// Add Raycast and conversation coverage to engine tests.
+// Add 2D hit-test and conversation coverage to engine tests.
 patchText(path.join(testsDir, 'test-engine.cjs'), function (tests) {
   const marker = "console.log('PASS: engine startup, WASD, input state, solid collision, textures, animation, Turtle API, scenes, standalone HTML execution and escaping.');";
   const additions = [
-    '// Raycast entity helpers and short conversations.',
+    '// Entity helpers and short conversations.',
     'const rayEngine = new GameForge.Engine({ canvas: new FakeCanvas() });',
     'const rayAPI = rayEngine.createAPI();',
     "const rayOrigin = rayEngine.createObject({ name: 'Rayo', x: 100, y: 100, width: 10, height: 10 });",
@@ -292,9 +292,9 @@ patchText(path.join(testsDir, 'test-engine.cjs'), function (tests) {
     "assert.strictEqual(rayEnemy.kind, 'enemy');",
     "assert.strictEqual(rayProp.kind, 'prop');",
     'const rayHit = rayAPI.raycast2D(rayOrigin, 0, 220);',
-    "assert(rayHit && rayHit.object === rayEnemy, 'raycast should return the nearest object on the ray');",
-    "assert(Math.abs(rayHit.distance - 70) < 0.001, 'raycast should report the distance to the first hit');",
-    "assert.strictEqual(rayAPI.raycast2D(rayOrigin, 0, 40), null, 'raycast should respect its maximum distance');",
+    "assert(rayHit && rayHit.object === rayEnemy, 'raycast2D should return the nearest object on the ray');",
+    "assert(Math.abs(rayHit.distance - 70) < 0.001, 'raycast2D should report the distance to the first hit');",
+    "assert.strictEqual(rayAPI.raycast2D(rayOrigin, 0, 40), null, 'raycast2D should respect its maximum distance');",
     "const rayAlly = rayAPI.createAlly({ name: 'Aliado', x: 130, y: 170, dialogue: ['Hola', 'Adiós'] });",
     "assert.strictEqual(rayAlly.kind, 'ally');",
     'const firstLine = rayAPI.interact(rayAlly, rayOrigin);',
@@ -306,8 +306,8 @@ patchText(path.join(testsDir, 'test-engine.cjs'), function (tests) {
     'rayAPI.endConversation();',
     ''
   ].join('\n');
-  if (!tests.includes('Raycast entity helpers and short conversations.')) {
-    tests = replaceOnce(tests, marker, additions + marker, 'raycast unit tests');
+  if (!tests.includes('Entity helpers and short conversations.')) {
+    tests = replaceOnce(tests, marker, additions + marker, '2D raycast unit tests');
   }
   return tests;
 });
@@ -342,14 +342,14 @@ patchText(path.join(sourceRoot, 'package.json'), function (packageText) {
 
 // Keep feature documentation in the extracted source tree.
 patchText(path.join(sourceRoot, 'README.md'), function (readme) {
-  if (readme.includes('## Graphics, Raycast and window closing')) return readme;
+  if (readme.includes('## Graphics, 2D hit testing and window closing')) return readme;
   const section = [
     '',
-    '## Graphics, Raycast and window closing',
+    '## Graphics, 2D hit testing and window closing',
     '',
     '- Layered raster editor: pencil, eraser, line, rectangle, ellipse, fill, eyedropper, PNG/JPG/WebP import and PNG export.',
     '- GIMP hand-off: the Open in GIMP action opens the composite PNG in a locally installed copy of GIMP. GIMP itself is not bundled with GameForge.',
-    '- Raycast: raycast(origin, angle, distance) returns the first object hit, impact point and distance, with optional tag filters.',
+    '- 2D hit testing: raycast2D(origin, angle, distance) returns the first object hit, impact point and distance, with optional tag filters. This is not the separate RayCast.js 3D project.',
     '- Entity helpers: createEnemy, createObject, createProp, createAlly, createNPC, createConversation, interact and nextDialogue.',
     '- Window close: the desktop editor saves local changes during the unload event without cancelling the X close button.',
     ''
@@ -358,4 +358,4 @@ patchText(path.join(sourceRoot, 'README.md'), function (readme) {
   return readme.includes(anchor) ? readme.replace(anchor, section + anchor) : readme + section;
 });
 
-console.log('Applied Raycast entities and interactions, GIMP PNG hand-off, and desktop close fixes.');
+console.log('Applied 2D hit testing, entity interactions, GIMP PNG hand-off, and desktop close fixes.');
