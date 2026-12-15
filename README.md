@@ -18,6 +18,8 @@ After the latest successful Windows build, open **Releases → GameForge 2D v0.2
 
 The same files are also kept as temporary GitHub Actions artifacts. The Windows runner verifies both EXEs exist before publishing the Release.
 
+**One-time permission setup for the first Release:** GitHub's connected automation token returned a 403 when creating a Release. Create a fine-grained Personal Access Token restricted to this repository with **Actions: Read-only** and **Contents: Read and write**, then save it in **Settings → Secrets and variables → Actions** as `GH_RELEASE_TOKEN`. Do not paste the token into chat or commit it to the repository. Then run **Actions → Publish GameForge EXEs from a successful build** (the default run ID is already filled in). Future Windows builds will use this secret automatically.
+
 ## Source archive
 
 The complete desktop source (engine, Electron app, Scratch importer, sprite editor, tests, language templates and examples) is stored under `.source/` as ordered Base64 parts of `GameForge2D-v0.2.1-source.tar.xz`. GitHub Actions reassembles and extracts this archive before running tests and building the Windows app.
