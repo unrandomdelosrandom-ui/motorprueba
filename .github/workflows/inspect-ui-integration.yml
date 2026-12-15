@@ -98,3 +98,18 @@ jobs:
               if any(key in line for key in ('.sprite-editor','.sprite-tools','.sprite-canvas','.sprite-preview','.scene-view','.workspace-tab','.view {')):
                   print(f'{i+1}: {line[:240]}')
           PY
+      - name: Inspect engine methods and tests before adding raycast
+        working-directory: source/GameForge2D/gameforge2d
+        run: |
+          python - <<'PY'
+          from pathlib import Path
+          for name, spans in {
+            'engine/runtime.js': [(110,245),(320,378)],
+            'tests/test-engine.cjs': [(95,190)],
+            'app/main.js': [(430,470)]
+          }.items():
+              lines=Path(name).read_text(encoding='utf-8',errors='replace').splitlines()
+              for start,end in spans:
+                  print(f'\n===== {name} lines {start}-{end} =====')
+                  for i in range(start-1,min(end,len(lines))): print(f'{i+1}: {lines[i][:280]}')
+          PY
