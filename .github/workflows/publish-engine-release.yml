@@ -1,0 +1,94 @@
+name: Publish GameForge EXEs from a successful build
+
+on:
+  workflow_dispatch:
+    inputs:
+      run_id:
+        description: GitHub Actions run ID containing the Windows EXE artifacts
+        required: true
+        default: "49545092033"
+
+permissions:
+  actions: read
+  contents: write
+
+jobs:
+  publish:
+    name: Publish GameForge Windows EXEs
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check release credential
+        env:
+          GH_RELEASE_TOKEN: ${{ secrets.GH_RELEASE_TOKEN }}
+        run: |
+          if [ -z "$GH_RELEASE_TOKEN" ]; then
+            echo "::error::Add the repository Actions secret GH_RELEASE_TOKEN first."
+            exit 1
+          fi
+
+      - name: Download Windows installer artifact
+        uses: actions/download-artifact@v4
+        with:
+          name: GameForge2D-Windows-Setup-EXE
+          path: incoming/setup
+          github-token: ${{ secrets.GH_RELEASE_TOKEN }}
+          repository: ${{ github.repository }}
+          run-id: ${{ inputs.run_id }}
+
+      - name: Download Windows portable artifact
+        uses: actions/download-artifact@v4
+        with:
+          name: GameForge2D-Windows-Portable-EXE
+          path: incoming/portable
+          github-token: ${{ secrets.GH_RELEASE_TOKEN }}
+          repository: ${{ github.repository }}
+          run-id: ${{ inputs.run_id }}
+
+      - name: Prepare release files
+        shell: bash
+        run: |
+          set -euo pipefail
+          setup="$(find incoming/setup -type f -name '*.exe' -print -quit)"
+          portable="$(find incoming/portable -type f -name '*.exe' -print -quit)"
+          test -n "$setup" && test -s "$setup"
+          test -n "$portable" && test -s "$portable"
+          mkdir -p release
+          cp "$setup" release/GameForge2D-Setup.exe
+          cp "$portable" release/GameForge2D-Portable.exe
+          cat > release-notes.md <<'EOF'
+          ## GameForge 2D v0.2.1 — Windows
+
+          Descarga el editor de escritorio GameForge 2D.
+
+          - **GameForge2D-Setup.exe**: instalador para Windows.
+          - **GameForge2D-Portable.exe**: versión portable.
+          - Incluye editor gráfico por capas, Raycast, entidades e interacciones.
+          - La integración de GIMP abre una instalación local; GIMP no se incluye en el instalador.
+          EOF
+          ls -lh release
+
+      - name: Publish GameForge 2D EXE release
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: gameforge-v0.2.1
+          name: GameForge 2D v0.2.1 — Windows
+          target_commitish: main
+          body_path: release-notes.md
+          files: |
+            release/GameForge2D-Setup.exe
+            release/GameForge2D-Portable.exe
+          overwrite_files: true
+          fail_on_unmatched_files: true
+          make_latest: true
+          token: ${{ secrets.GH_RELEASE_TOKEN }}
+
+      - name: Remove the obsolete website-only Release
+        shell: bash
+        env:
+          GH_TOKEN: ${{ secrets.GH_RELEASE_TOKEN }}
+        run: |
+          if gh release view web-v1.0.0 --json tagName --jq .tagName >/dev/null 2>&1; then
+            gh release delete web-v1.0.0 --cleanup-tag --yes
+          else
+            echo "The website-only Release is already absent."
+          fi
