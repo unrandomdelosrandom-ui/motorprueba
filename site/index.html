@@ -85,6 +85,25 @@ nav .btn{min-width:95px}
 .repo-link{font-weight:bold}
 footer{max-width:920px;margin:12px auto;color:#fff;text-shadow:1px 1px #000;text-align:center;font-size:11px}
 a{color:#000080}
+.tool-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:9px}
+.tool-card{background:#fff;border:2px solid;border-color:#fff #808080 #808080 #fff;padding:10px;min-width:0}
+.tool-card b{display:block;color:#000080;margin-bottom:5px}
+.sprite-toolbar{display:flex;flex-wrap:wrap;gap:7px;align-items:center;padding:9px;background:#fff;margin-bottom:10px}
+.sprite-toolbar label{display:flex;align-items:center;gap:5px}
+.sprite-toolbar input,.sprite-toolbar select{max-width:145px}
+.sprite-layout{display:grid;grid-template-columns:minmax(0,1fr) 170px;gap:12px;align-items:start}
+.sprite-canvas-wrap{display:flex;justify-content:center;align-items:center;background:#808080;padding:12px;min-height:300px}
+#sprite-canvas{display:block;width:min(100%,512px);height:auto;aspect-ratio:1;image-rendering:pixelated;touch-action:none;background-color:#fff;background-image:linear-gradient(45deg,#ddd 25%,transparent 25%),linear-gradient(-45deg,#ddd 25%,transparent 25%),linear-gradient(45deg,transparent 75%,#ddd 75%),linear-gradient(-45deg,transparent 75%,#ddd 75%);background-size:16px 16px;background-position:0 0,0 8px,8px -8px,-8px 0;border:2px solid #000}
+.sprite-side{background:#fff;padding:9px;border:2px solid;border-color:#808080 #fff #fff #808080}
+#sprite-preview{display:block;width:128px;height:128px;max-width:100%;margin:8px auto;background:#ddd;image-rendering:pixelated;border:1px solid #777}
+.sprite-frames{display:flex;gap:6px;flex-wrap:wrap;margin-top:10px}
+.sprite-frame{min-width:66px;background:#c0c0c0;padding:5px;border:2px solid;border-color:#fff #808080 #808080 #fff;cursor:pointer}
+.sprite-frame.active{border-color:#000080;background:#dce7ff}
+.sprite-frame canvas{display:block;width:48px;height:48px;margin:0 auto 4px;image-rendering:pixelated;background:#eee}
+.sprite-frame span{display:block;text-align:center;font-size:10px}
+.sprite-note{background:#ffffcc;padding:8px;margin:8px 0}
+.tool-card p{margin:4px 0;line-height:1.45}
+@media(max-width:650px){.sprite-layout{grid-template-columns:1fr}.sprite-canvas-wrap{min-height:0}#sprite-canvas{width:min(100%,420px)}.sprite-side{display:grid;grid-template-columns:1fr 1fr;gap:8px}.sprite-side h3,.sprite-side p{grid-column:1/-1}}
 @media(max-width:600px){#game-container{height:350px}nav .btn{flex:1 1 43%}.desk{justify-content:center}.desk button{width:70px}}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
@@ -103,6 +122,8 @@ a{color:#000080}
   <button type="button" data-go="contacto"><i>✉️</i>Contacto</button>
   <button type="button" data-go="engine"><i>🛠️</i>GameForge 2D</button>
   <button type="button" data-go="raycast3d"><i>🧱</i>RayCast.js 3D</button>
+  <button type="button" data-go="sprites"><i>🟪</i>Sprites</button>
+  <button type="button" data-go="gimp"><i>🖌️</i>GIMP</button>
   <button type="button" data-app="notas"><i>📝</i>Bloc de notas</button>
   <button type="button" data-app="calc"><i>🧮</i>Calculadora</button>
   <button type="button" data-app="paint"><i>🎨</i>Paint</button>
@@ -126,6 +147,8 @@ a{color:#000080}
       <button type="button" class="btn raised" data-s="contacto">CONTACTO</button>
       <button type="button" class="btn raised" data-s="engine">GAMEFORGE 2D</button>
       <button type="button" class="btn raised" data-s="raycast3d">RAYCAST 3D</button>
+      <button type="button" class="btn raised" data-s="sprites">SPRITES</button>
+      <button type="button" class="btn raised" data-s="gimp">GIMP</button>
       <a class="btn raised repo-link" href="https://github.com/unrandomdelosrandom-ui/motorprueba" target="_blank" rel="noopener">REPOSITORIO ↗</a>
     </nav>
     <div class="ticker sunken"><span>★ Backstreet llega pronto a itch.io ★ Pochi OS en desarrollo ★ Juegos y herramientas retro ★ Código y versiones en GitHub ★</span></div>
@@ -219,7 +242,7 @@ a{color:#000080}
         <div class="panel sunken"><div class="grid">
           <div><b>EDITOR DE ESCENAS</b>Organiza objetos, entidades y elementos del juego 2D.</div>
           <div><b>EDITOR GRÁFICO POR CAPAS</b>Lápiz, borrador, línea, rectángulo, elipse, relleno, cuentagotas e importación PNG/JPG/WebP con exportación PNG.</div>
-          <div><b>SPRITES 2D</b>El editor de sprites es una herramienta independiente del raycasting 3D. Su funcionamiento debe validarse en la compilación de escritorio; no se presenta como una función terminada hasta pasar sus pruebas.</div>
+          <div><b>SPRITES 2D</b>La web incluye SpriteLab para crear fotogramas y exportar un spritesheet PNG; después puedes importarlo en tu proyecto GameForge.</div>
           <div><b>ENTIDADES E INTERACCIONES</b>Crea enemigos, objetos, props, aliados y NPC; añade conversaciones e interacciones.</div>
           <div><b>GIMP (INTEGRACIÓN EXTERNA)</b>Exporta el PNG del lienzo y lo abre en una instalación local de GIMP. GameForge no incluye el programa GIMP en el instalador.</div>
           <div><b>IMPORTACIÓN SCRATCH</b>Importa proyectos .sb3 y convierte el subconjunto de bloques compatible.</div>
@@ -251,8 +274,52 @@ a{color:#000080}
           <div><b>CÁMARA</b>Distintos niveles de elevación y control de la vista.</div>
           <div><b>CONTROLES</b>WASD para moverse, flechas o ratón para mirar, Q/E para elevación, espacio para disparar, Enter para interactuar y F para pantalla completa.</div>
         </div></div>
-        <div class="hint sunken"><b>Sprites 2D:</b> la lista de tareas del repositorio original marca los sprites 2D para objetos como una función pendiente. Por eso no los anuncio aquí como si ya funcionaran. El editor de mapas también figura como pendiente.</div>
+        <div class="hint sunken"><b>Sprites 2D:</b> el README del proyecto original marca los sprites como trabajo pendiente. Esta página ofrece un editor de spritesheets aparte; no implica que RayCast.js tenga sprites 2D integrados.</div>
         <p><b>Requisitos de desarrollo:</b> Node.js y las dependencias EJS y Express. El README del proyecto explica cómo iniciar su servidor local. RayCast.js tiene licencia GPL-3.0.</p>
+      </div></div>
+    </section>
+
+    <section id="sprites" class="section hidden">
+      <div class="win"><div class="bar"><span>SpriteLab.exe — editor de spritesheets</span></div><div class="body">
+        <p><b>Editor de sprites 2D en el navegador.</b> Dibuja en píxeles, crea fotogramas, duplica o elimina frames, previsualiza la animación y exporta un spritesheet PNG horizontal.</p>
+        <div class="sprite-toolbar sunken">
+          <label>Color <input id="sprite-color" type="color" value="#202060"></label>
+          <label>Pincel <select id="sprite-brush"><option value="1">1 px</option><option value="2">2 px</option><option value="4">4 px</option></select></label>
+          <button type="button" class="btn raised active" data-sprite-tool="pen">✎ Lápiz</button>
+          <button type="button" class="btn raised" data-sprite-tool="eraser">◩ Borrador</button>
+          <button type="button" class="btn raised" id="sprite-clear">Limpiar frame</button>
+          <button type="button" class="btn raised" id="sprite-add">＋ Nuevo frame</button>
+          <button type="button" class="btn raised" id="sprite-duplicate">Duplicar</button>
+          <button type="button" class="btn raised" id="sprite-delete">Eliminar</button>
+          <button type="button" class="btn raised" id="sprite-play">▶ Vista previa</button>
+          <button type="button" class="btn raised" id="sprite-export">Exportar spritesheet PNG</button>
+        </div>
+        <div class="sprite-layout">
+          <div>
+            <div class="sprite-canvas-wrap sunken"><canvas id="sprite-canvas" width="32" height="32" aria-label="Lienzo de sprite de 32 por 32 píxeles"></canvas></div>
+            <div class="sprite-note">Lienzo de 32 × 32 píxeles. Dibuja con el ratón, lápiz táctil o un dedo.</div>
+            <div><b>Fotogramas</b> <span id="sprite-count">1 frame</span></div>
+            <div id="sprite-frame-list" class="sprite-frames"></div>
+          </div>
+          <aside class="sprite-side sunken">
+            <h3 style="margin:0">Animación</h3>
+            <canvas id="sprite-preview" width="32" height="32" aria-label="Vista previa de animación"></canvas>
+            <p style="font-size:11px">Cada frame ocupa 32 × 32 píxeles en el PNG exportado.</p>
+            <p style="font-size:11px">El spritesheet se descarga en tu dispositivo; los dibujos no se suben a un servidor.</p>
+          </aside>
+        </div>
+      </div></div>
+    </section>
+
+    <section id="gimp" class="section hidden">
+      <div class="win"><div class="bar"><span>GIMP — GNU Image Manipulation Program</span></div><div class="body">
+        <p><b>GIMP es un editor de imágenes de escritorio independiente.</b> El repositorio de GNOME contiene su código fuente; no es un plugin web ni se ejecuta dentro de esta página.</p>
+        <div class="panel sunken"><div class="tool-grid">
+          <div class="tool-card"><b>DESCARGAR GIMP</b><p>Instaladores oficiales para los sistemas operativos compatibles.</p><a class="btn raised" href="https://www.gimp.org/downloads/" target="_blank" rel="noopener">DESCARGA OFICIAL ↗</a></div>
+          <div class="tool-card"><b>CÓDIGO FUENTE</b><p>Repositorio público del proyecto GNOME/GIMP.</p><a class="btn raised" href="https://github.com/GNOME/gimp" target="_blank" rel="noopener">GITHUB DE GIMP ↗</a></div>
+          <div class="tool-card"><b>DOCUMENTACIÓN</b><p>Manuales de usuario y guías de GIMP.</p><a class="btn raised" href="https://docs.gimp.org/" target="_blank" rel="noopener">ABRIR MANUAL ↗</a></div>
+        </div></div>
+        <div class="hint sunken"><b>Cómo usarlo con GameForge:</b> exporta el dibujo como PNG desde SpriteLab o el editor gráfico. Abre GIMP en tu ordenador e importa ese PNG. La web no puede iniciar GIMP ni incluir el programa de escritorio dentro del HTML.</div>
       </div></div>
     </section>
 
@@ -278,6 +345,8 @@ a{color:#000080}
   <button type="button" data-go="contacto">✉️ Contacto</button>
   <button type="button" data-go="engine">🛠️ GameForge 2D</button>
   <button type="button" data-go="raycast3d">🧱 RayCast.js 3D</button>
+  <button type="button" data-go="sprites">🟪 Editor de sprites</button>
+  <button type="button" data-go="gimp">🖌️ GIMP</button>
   <hr>
   <button type="button" data-app="notas">📝 Bloc de notas</button>
   <button type="button" data-app="calc">🧮 Calculadora</button>
@@ -307,7 +376,7 @@ a{color:#000080}
     get:function(k,d){try{var v=localStorage.getItem(k);return v===null?d:v;}catch(e){return d;}},
     set:function(k,v){try{localStorage.setItem(k,v);}catch(e){}}
   };
-  var names={backstreet:"Backstreet.exe",pochios:"PochiOS.iso",juegos:"Snake.exe",emulador:"Emulador",contacto:"Contacto",engine:"GameForge2D.exe",raycast3d:"RayCast.js 3D"};
+  var names={backstreet:"Backstreet.exe",pochios:"PochiOS.iso",juegos:"Snake.exe",emulador:"Emulador",contacto:"Contacto",engine:"GameForge2D.exe",raycast3d:"RayCast.js 3D",sprites:"SpriteLab.exe",gimp:"GIMP"};
   function go(id){
     document.querySelectorAll(".section").forEach(function(s){s.classList.add("hidden");});
     var section=$(id);if(!section)return;section.classList.remove("hidden");
@@ -451,7 +520,7 @@ a{color:#000080}
       var output=make("div","background:#000;color:#0f0;font-family:monospace;height:190px;overflow:auto;padding:7px;white-space:pre-wrap"),input=make("input","width:100%;background:#000;color:#0f0;font-family:monospace;border:0;padding:7px;outline:0");
       output.textContent="Pochi OS [versión web]\nEscribe help para ver los comandos.\n\n";input.placeholder="C:\\> ";body.append(output,input);
       var commands={
-        help:function(){return"help ver date dir cls backstreet pochi snake engine repo exit";},
+        help:function(){return"help ver date dir cls backstreet pochi snake engine raycast sprites gimp repo exit";},
         ver:function(){return"Backstreet & Pochi OS · Win95 Edition";},
         date:function(){return new Date().toLocaleString("es-ES");},
         dir:function(){return"Backstreet.exe\nPochiOS.iso\nSnake.exe\nGameForge2D-Setup.exe\nGameForge2D-Portable.exe";},
@@ -459,6 +528,9 @@ a{color:#000080}
         pochi:function(){go("pochios");return"Abriendo Pochi OS...";},
         snake:function(){go("juegos");return"Abriendo Snake...";},
         engine:function(){go("engine");return"Abriendo GameForge 2D...";},
+        raycast:function(){go("raycast3d");return"Abriendo RayCast.js 3D...";},
+        sprites:function(){go("sprites");return"Abriendo SpriteLab...";},
+        gimp:function(){go("gimp");return"Abriendo la sección de GIMP...";},
         repo:function(){window.open(REPO,"_blank","noopener");return"Abriendo GitHub...";},
         cls:function(){output.textContent="";return"";}
       };
@@ -485,6 +557,63 @@ a{color:#000080}
     close.onclick=function(){win.remove();};win.addEventListener("pointerdown",function(){win.style.zIndex=String(++zTop);});drag(win,bar);app.build(body);
   }
   document.querySelectorAll("[data-app]").forEach(function(b){b.addEventListener("click",function(){openApp(b.dataset.app);$("menu").classList.remove("on");});});
+
+
+  // SpriteLab — pixel editor and horizontal PNG spritesheet exporter.
+  (function initSpriteLab(){
+    var canvas=$("sprite-canvas"),preview=$("sprite-preview"),list=$("sprite-frame-list");
+    if(!canvas||!preview||!list)return;
+    var ctx=canvas.getContext("2d"),pctx=preview.getContext("2d");
+    var frames=[document.createElement("canvas")],active=0,tool="pen",drawing=false,playTimer=null,playIndex=0;
+    frames[0].width=32;frames[0].height=32;
+    ctx.imageSmoothingEnabled=false;pctx.imageSmoothingEnabled=false;
+    function blankFrame(){var c=document.createElement("canvas");c.width=32;c.height=32;return c;}
+    function copyFrame(source){var c=blankFrame();c.getContext("2d").drawImage(source,0,0);return c;}
+    function persist(){var target=frames[active].getContext("2d");target.clearRect(0,0,32,32);target.drawImage(canvas,0,0);}
+    function paintFrame(index){active=Math.max(0,Math.min(frames.length-1,index));ctx.clearRect(0,0,32,32);ctx.drawImage(frames[active],0,0);renderFrames();}
+    function renderFrames(){
+      list.textContent="";
+      frames.forEach(function(frame,index){
+        var button=document.createElement("button");button.type="button";button.className="sprite-frame"+(index===active?" active":"");
+        var thumb=document.createElement("canvas");thumb.width=32;thumb.height=32;var tctx=thumb.getContext("2d");tctx.imageSmoothingEnabled=false;tctx.drawImage(frame,0,0);
+        var label=document.createElement("span");label.textContent="Frame "+(index+1);
+        button.append(thumb,label);button.addEventListener("click",function(){persist();paintFrame(index);});
+        list.appendChild(button);
+      });
+      $("sprite-count").textContent=frames.length+(frames.length===1?" frame":" frames");
+    }
+    function stopPreview(){if(playTimer){clearInterval(playTimer);playTimer=null;}$("sprite-play").textContent="▶ Vista previa";}
+    function startPreview(){
+      if(playTimer){stopPreview();return;}
+      persist();playIndex=0;$("sprite-play").textContent="■ Detener";
+      playTimer=setInterval(function(){pctx.clearRect(0,0,32,32);pctx.drawImage(frames[playIndex],0,0);playIndex=(playIndex+1)%frames.length;},140);
+    }
+    function drawPixel(event){
+      var rect=canvas.getBoundingClientRect(),x=Math.floor((event.clientX-rect.left)*32/rect.width),y=Math.floor((event.clientY-rect.top)*32/rect.height);
+      if(x<0||y<0||x>=32||y>=32)return;
+      var brush=Number($("sprite-brush").value)||1,offset=Math.floor(brush/2);
+      if(tool==="eraser")ctx.clearRect(x-offset,y-offset,brush,brush);
+      else{ctx.fillStyle=$("sprite-color").value;ctx.fillRect(x-offset,y-offset,brush,brush);}
+      persist();
+    }
+    canvas.addEventListener("pointerdown",function(event){event.preventDefault();if(canvas.setPointerCapture)canvas.setPointerCapture(event.pointerId);drawing=true;drawPixel(event);});
+    canvas.addEventListener("pointermove",function(event){if(drawing)drawPixel(event);});
+    ["pointerup","pointercancel","lostpointercapture"].forEach(function(name){canvas.addEventListener(name,function(){drawing=false;persist();renderFrames();});});
+    document.querySelectorAll("[data-sprite-tool]").forEach(function(button){button.addEventListener("click",function(){tool=button.dataset.spriteTool;document.querySelectorAll("[data-sprite-tool]").forEach(function(other){other.classList.toggle("active",other===button);});});});
+    $("sprite-clear").addEventListener("click",function(){ctx.clearRect(0,0,32,32);persist();renderFrames();});
+    $("sprite-add").addEventListener("click",function(){persist();frames.push(blankFrame());paintFrame(frames.length-1);});
+    $("sprite-duplicate").addEventListener("click",function(){persist();frames.splice(active+1,0,copyFrame(frames[active]));paintFrame(active+1);});
+    $("sprite-delete").addEventListener("click",function(){persist();if(frames.length===1){ctx.clearRect(0,0,32,32);persist();}else{frames.splice(active,1);active=Math.max(0,active-1);paintFrame(active);}renderFrames();});
+    $("sprite-play").addEventListener("click",startPreview);
+    $("sprite-export").addEventListener("click",function(){
+      persist();var sheet=document.createElement("canvas");sheet.width=32*frames.length;sheet.height=32;
+      var sheetContext=sheet.getContext("2d");sheetContext.imageSmoothingEnabled=false;
+      frames.forEach(function(frame,index){sheetContext.drawImage(frame,index*32,0);});
+      var link=document.createElement("a");link.download="spritesheet.png";link.href=sheet.toDataURL("image/png");link.click();
+    });
+    renderFrames();paintFrame(0);
+    window.addEventListener("beforeunload",stopPreview);
+  })();
 
   // Screensaver
   var ss=$("ss"),ssCtx=ss.getContext("2d"),ssTimer=null,ssFrame=0,bx=40,by=65,vx=2.2,vy=1.8,hue=0;
