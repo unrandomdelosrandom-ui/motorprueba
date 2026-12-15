@@ -4,11 +4,11 @@
 
 ## Web Backstreet & Pochi OS
 
-- **Web publicada:** https://unrandomdelosrandom-ui.github.io/motorprueba/
 - **Repositorio:** https://github.com/unrandomdelosrandom-ui/motorprueba
 - **Descargar HTML:** https://github.com/unrandomdelosrandom-ui/motorprueba/releases/latest/download/Backstreet-PochiOS-Web.html
+- **URL pública prevista:** https://unrandomdelosrandom-ui.github.io/motorprueba/
 
-La web está en `site/index.html`. GitHub Actions la publica en GitHub Pages y crea/actualiza la Release `web-v1.0.0` con el HTML independiente. La sección PochiForge 11 se ha retirado de esta web.
+La web está en `site/index.html`. La Release `web-v1.0.0` ya contiene el HTML independiente. Para activar la publicación web, entra una vez en **Settings → Pages** del repositorio y selecciona **GitHub Actions** como fuente de publicación. Después, ejecuta el workflow **Publish Backstreet & Pochi OS website and HTML release** desde la pestaña Actions; los siguientes cambios de `site/` se publicarán automáticamente.
 
 ## Download the Windows application
 
