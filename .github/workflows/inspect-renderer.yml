@@ -1,0 +1,43 @@
+name: Inspect GameForge renderer
+on:
+  push:
+    branches: [inspect-renderer]
+permissions:
+  contents: read
+jobs:
+  inspect:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Reassemble source archive
+        run: |
+          cat .source/source-*.b64 | base64 --decode > source.tar.xz
+          mkdir source
+          tar -xJf source.tar.xz -C source
+      - name: Locate renderer and camera code
+        working-directory: source/GameForge2D/gameforge2d
+        run: |
+          python - <<'PY'
+          from pathlib import Path
+          root = Path('.')
+          terms = ('drawImage', 'fillRect', 'clearRect', 'requestAnimationFrame', 'render(', 'camera', 'viewport')
+          extensions = {'.js', '.mjs', '.cjs', '.ts', '.jsx', '.html'}
+          count = 0
+          for path in root.rglob('*'):
+              if not path.is_file() or path.suffix not in extensions or any(part in {'node_modules', 'dist', '.git'} for part in path.parts):
+                  continue
+              try:
+                  lines = path.read_text(encoding='utf-8').splitlines()
+              except (UnicodeError, OSError):
+                  continue
+              hits = [(i + 1, line.strip()) for i, line in enumerate(lines) if any(term in line for term in terms)]
+              if hits:
+                  print(f'### {path}')
+                  for number, line in hits[:30]:
+                      print(f'{number}: {line[:260]}')
+                  count += 1
+          print(f'Files with renderer/camera references: {count}')
+          PY
