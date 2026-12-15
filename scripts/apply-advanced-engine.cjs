@@ -76,7 +76,7 @@ patchText(path.join(engineDir, 'runtime.js'), function (runtime) {
     '      const ignored = new Set(Array.isArray(options.ignore) ? options.ignore : (options.ignore ? [options.ignore] : []));',
     '      let closest = null;',
     '      for (const object of this.objects) {',
-    '        if (object.destroyed || (!object.visible && !options.includeInvisible) || ignored.has(object)) continue;',
+    '        if (object === origin || object.destroyed || (!object.visible && !options.includeInvisible) || ignored.has(object)) continue;',
     '        if (options.tag && object.tag !== options.tag && object.kind !== options.tag) continue;',
     '        if (typeof options.filter === "function" && !options.filter(object)) continue;',
     '        const w = Math.abs(Number(object.width) * Number(object.scaleX || 1)) / 2;',
