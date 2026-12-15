@@ -101,6 +101,7 @@ a{color:#000080}
   <button type="button" data-go="juegos"><i>🐍</i>Snake</button>
   <button type="button" data-go="emulador"><i>🕹️</i>Emulador</button>
   <button type="button" data-go="contacto"><i>✉️</i>Contacto</button>
+  <button type="button" data-go="engine"><i>🛠️</i>GameForge 2D</button>
   <button type="button" data-app="notas"><i>📝</i>Bloc de notas</button>
   <button type="button" data-app="calc"><i>🧮</i>Calculadora</button>
   <button type="button" data-app="paint"><i>🎨</i>Paint</button>
@@ -122,8 +123,8 @@ a{color:#000080}
       <button type="button" class="btn raised" data-s="juegos">JUEGOS</button>
       <button type="button" class="btn raised" data-s="emulador">EMULADOR</button>
       <button type="button" class="btn raised" data-s="contacto">CONTACTO</button>
+      <button type="button" class="btn raised" data-s="engine">GAMEFORGE 2D</button>
       <a class="btn raised repo-link" href="https://github.com/unrandomdelosrandom-ui/motorprueba" target="_blank" rel="noopener">REPOSITORIO ↗</a>
-      <a class="btn raised" href="https://github.com/unrandomdelosrandom-ui/motorprueba/releases/latest/download/Backstreet-PochiOS-Web.html">DESCARGAR HTML</a>
     </nav>
     <div class="ticker sunken"><span>★ Backstreet llega pronto a itch.io ★ Pochi OS en desarrollo ★ Juegos y herramientas retro ★ Código y versiones en GitHub ★</span></div>
 
@@ -204,6 +205,30 @@ a{color:#000080}
       </div></div>
     </section>
 
+    <section id="engine" class="section hidden">
+      <div class="win"><div class="bar"><span>GameForge2D.exe — Editor de juegos 2D</span></div><div class="body">
+        <p><b>GameForge 2D</b> es el motor y editor de escritorio para crear juegos 2D. Esta es la descarga del programa para Windows, no una exportación HTML de la web.</p>
+        <div class="row sunken">
+          <a class="btn raised" href="https://github.com/unrandomdelosrandom-ui/motorprueba/releases/latest/download/GameForge2D-Setup.exe">DESCARGAR INSTALADOR (.EXE)</a>
+          <a class="btn raised" href="https://github.com/unrandomdelosrandom-ui/motorprueba/releases/latest/download/GameForge2D-Portable.exe">DESCARGAR PORTABLE (.EXE)</a>
+          <a class="btn raised" href="https://github.com/unrandomdelosrandom-ui/motorprueba/releases/latest">VER RELEASES</a>
+        </div>
+        <h3>Herramientas del editor</h3>
+        <div class="panel sunken"><div class="grid">
+          <div><b>EDITOR DE ESCENAS</b>Organiza objetos, entidades y elementos de tu juego 2D.</div>
+          <div><b>EDITOR GRÁFICO POR CAPAS</b>Lápiz, borrador, línea, rectángulo, elipse, relleno, cuentagotas e importación PNG/JPG/WebP con exportación PNG.</div>
+          <div><b>RAYCAST</b>Bloques para lanzar rayos y detectar el primer objeto alcanzado, con punto de impacto y distancia.</div>
+          <div><b>ENTIDADES E INTERACCIONES</b>Crea enemigos, objetos, props, aliados y NPC; añade conversaciones y avanza los diálogos mediante interacción.</div>
+          <div><b>GIMP</b>Envía el PNG combinado del editor a una instalación local de GIMP para seguir editándolo.</div>
+          <div><b>IMPORTACIÓN SCRATCH</b>Importa proyectos .sb3 y convierte el subconjunto de bloques compatible.</div>
+          <div><b>PLANTILLAS DE CÓDIGO</b>Incluye modos y plantillas para distintos lenguajes; JavaScript es el lenguaje ejecutado directamente por el runtime 2D.</div>
+          <div><b>EXPORTACIÓN HTML</b>Exporta los juegos creados en el editor para ejecutarlos en un navegador.</div>
+        </div></div>
+        <div class="hint sunken"><b>Nota sobre GIMP:</b> GIMP no viene dentro del instalador. Para usar la integración, instala GIMP en Windows; también puedes exportar el PNG e importarlo manualmente.</div>
+        <p>La Release incluye dos archivos: el instalador normal y la versión portable. El código y las instrucciones de compilación están en el repositorio.</p>
+      </div></div>
+    </section>
+
     <section id="contacto" class="section hidden">
       <div class="win"><div class="bar"><span>Contacto</span></div><div class="body">
         <p>¿Dudas sobre Backstreet o Pochi OS? Encuéntranos aquí:</p>
@@ -224,6 +249,7 @@ a{color:#000080}
   <button type="button" data-go="juegos">🐍 Juegos</button>
   <button type="button" data-go="emulador">🕹️ Emulador</button>
   <button type="button" data-go="contacto">✉️ Contacto</button>
+  <button type="button" data-go="engine">🛠️ GameForge 2D</button>
   <hr>
   <button type="button" data-app="notas">📝 Bloc de notas</button>
   <button type="button" data-app="calc">🧮 Calculadora</button>
@@ -241,19 +267,19 @@ a{color:#000080}
   <button type="button" class="task sunken pressed" id="task">Backstreet.exe</button>
   <div class="clock sunken" id="clock">--:--</div>
 </div>
-<footer>Backstreet &amp; Pochi OS · <a href="https://github.com/unrandomdelosrandom-ui/motorprueba" target="_blank" rel="noopener">Repositorio GitHub</a> · <a href="https://github.com/unrandomdelosrandom-ui/motorprueba/releases/latest/download/Backstreet-PochiOS-Web.html">Descargar esta web (HTML)</a></footer>
+<footer>Backstreet &amp; Pochi OS · <a href="https://github.com/unrandomdelosrandom-ui/motorprueba" target="_blank" rel="noopener">Repositorio GitHub</a> · <a href="https://github.com/unrandomdelosrandom-ui/motorprueba/releases/latest">GameForge 2D (.EXE) en Releases</a></footer>
 
 <script>
 (function(){
   "use strict";
   var $=function(id){return document.getElementById(id);};
   var REPO="https://github.com/unrandomdelosrandom-ui/motorprueba";
-  var RELEASE="https://github.com/unrandomdelosrandom-ui/motorprueba/releases/latest/download/Backstreet-PochiOS-Web.html";
+  var ENGINE_RELEASE="https://github.com/unrandomdelosrandom-ui/motorprueba/releases/latest/download/GameForge2D-Setup.exe";
   var store={
     get:function(k,d){try{var v=localStorage.getItem(k);return v===null?d:v;}catch(e){return d;}},
     set:function(k,v){try{localStorage.setItem(k,v);}catch(e){}}
   };
-  var names={backstreet:"Backstreet.exe",pochios:"PochiOS.iso",juegos:"Snake.exe",emulador:"Emulador",contacto:"Contacto"};
+  var names={backstreet:"Backstreet.exe",pochios:"PochiOS.iso",juegos:"Snake.exe",emulador:"Emulador",contacto:"Contacto",engine:"GameForge2D.exe"};
   function go(id){
     document.querySelectorAll(".section").forEach(function(s){s.classList.add("hidden");});
     var section=$(id);if(!section)return;section.classList.remove("hidden");
@@ -397,13 +423,14 @@ a{color:#000080}
       var output=make("div","background:#000;color:#0f0;font-family:monospace;height:190px;overflow:auto;padding:7px;white-space:pre-wrap"),input=make("input","width:100%;background:#000;color:#0f0;font-family:monospace;border:0;padding:7px;outline:0");
       output.textContent="Pochi OS [versión web]\nEscribe help para ver los comandos.\n\n";input.placeholder="C:\\> ";body.append(output,input);
       var commands={
-        help:function(){return"help ver date dir cls backstreet pochi snake repo exit";},
+        help:function(){return"help ver date dir cls backstreet pochi snake engine repo exit";},
         ver:function(){return"Backstreet & Pochi OS · Win95 Edition";},
         date:function(){return new Date().toLocaleString("es-ES");},
-        dir:function(){return"Backstreet.exe\nPochiOS.iso\nSnake.exe\nindex.html";},
+        dir:function(){return"Backstreet.exe\nPochiOS.iso\nSnake.exe\nGameForge2D-Setup.exe\nGameForge2D-Portable.exe";},
         backstreet:function(){go("backstreet");return"Abriendo Backstreet...";},
         pochi:function(){go("pochios");return"Abriendo Pochi OS...";},
         snake:function(){go("juegos");return"Abriendo Snake...";},
+        engine:function(){go("engine");return"Abriendo GameForge 2D...";},
         repo:function(){window.open(REPO,"_blank","noopener");return"Abriendo GitHub...";},
         cls:function(){output.textContent="";return"";}
       };
@@ -414,9 +441,9 @@ a{color:#000080}
       };
     }},
     repo:{icon:"🐙",title:"Repositorio GitHub",width:310,build:function(body){
-      body.appendChild(make("p","","Código fuente y versiones publicadas de Backstreet & Pochi OS."));
+      body.appendChild(make("p","","Repositorio del motor GameForge 2D y de la web Backstreet & Pochi OS."));
       var link=make("a");link.href=REPO;link.target="_blank";link.rel="noopener";link.className="btn raised";link.textContent="Abrir repositorio";body.appendChild(link);
-      var download=make("a");download.href=RELEASE;download.className="btn raised";download.style.marginLeft="6px";download.textContent="Descargar HTML";body.appendChild(download);
+      var download=make("a");download.href=ENGINE_RELEASE;download.className="btn raised";download.style.marginLeft="6px";download.textContent="Descargar GameForge 2D (.EXE)";body.appendChild(download);
     }}
   };
   function openApp(id){
