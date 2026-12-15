@@ -32,12 +32,28 @@ jobs:
               raise SystemExit("The published page is not a complete HTML document.")
           if "unrandomdelosrandom-ui/motorprueba" not in page:
               raise SystemExit("The GitHub repository link is missing.")
+          required_sections = ["id=\"engine\"", "id=\"raycast3d\"", "id=\"sprites\"", "id=\"gimp\""]
+          for section in required_sections:
+              if section not in page:
+                  raise SystemExit(f"Missing required website section: {section}")
+          required_features = [
+              "https://github.com/emre-aki/raycast.js",
+              "https://github.com/GNOME/gimp",
+              "https://www.gimp.org/downloads/",
+              "id=\"sprite-export\"",
+              "function initSpriteLab()",
+          ]
+          for feature in required_features:
+              if feature not in page:
+                  raise SystemExit(f"Missing website feature or link: {feature}")
           if "data-s=\"pochios\"" not in page or "data-s=\"juegos\"" not in page or "data-s=\"engine\"" not in page:
               raise SystemExit("Expected Pochi OS, Snake or GameForge navigation is missing.")
           if "Backstreet-PochiOS-Web.html" in page:
               raise SystemExit("The web page must not point to a website-only Release.")
+          if "PochiForge" in page:
+              raise SystemExit("Removed PochiForge content must not reappear.")
           Path("/tmp/backstreet-site.js").write_text(page.split("<script>", 1)[1].split("</script>", 1)[0], encoding="utf-8")
-          print("PASS: standalone website, repository link and main sections.")
+          print("PASS: standalone website, RayCast.js, SpriteLab, GIMP and GameForge sections.")
           PY
           node --check /tmp/backstreet-site.js
 
