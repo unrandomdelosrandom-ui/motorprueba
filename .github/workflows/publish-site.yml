@@ -57,6 +57,7 @@ jobs:
           PY
           node --check /tmp/backstreet-site.js
           node site/test-spritelab.cjs
+          node site/test-raycasting-demo.cjs
 
   deploy:
     name: Deploy website to GitHub Pages
