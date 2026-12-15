@@ -28,12 +28,12 @@ function patchText(file, transform) {
 
 fs.copyFileSync(path.join(patchRoot, 'image-editor.js'), path.join(sourceRoot, 'app', 'image-editor.js'));
 
-// Add the image workspace and the compact Raycast block palette.
+// Add the image workspace and the compact Entidades block palette.
 patchText(path.join(sourceRoot, 'index.html'), function (html) {
   const spriteTab = '          <button class="workspace-tab" data-view="sprites"><span class="tab-icon">▦</span> Sprites</button>\n';
   const extraTabs = [
     '          <button class="workspace-tab" data-view="images"><span class="tab-icon">▧</span> Imagen</button>',
-    '          <button class="workspace-tab" data-view="raycast"><span class="tab-icon">⌖</span> Raycast</button>',
+    '          <button class="workspace-tab" data-view="entities"><span class="tab-icon">⌖</span> Entidades</button>',
     ''
   ].join('\n');
   if (!html.includes('data-view="images"')) html = replaceOnce(html, spriteTab, spriteTab + extraTabs, 'workspace tabs');
@@ -78,21 +78,19 @@ patchText(path.join(sourceRoot, 'index.html'), function (html) {
     '          </div>',
     '        </section>',
     '',
-    '        <section id="raycast-view" class="view raycast-view" hidden>',
-    '          <div class="raycast-header"><div><strong>Raycast e interacciones</strong><span>Bloques pequeños para construir escenas y personajes. Pulsa Insertar para añadir código al editor.</span></div></div>',
-    '          <div class="raycast-block-grid">',
-    '            <article class="raycast-block enemy"><h3>Enemigo</h3><p>Entidad con etiqueta enemy y colisionador circular.</p><button data-raycast-block="enemy" class="subtle-button">＋ Insertar bloque</button></article>',
-    '            <article class="raycast-block object"><h3>Objeto</h3><p>Llave, moneda, herramienta o elemento recogible.</p><button data-raycast-block="object" class="subtle-button">＋ Insertar bloque</button></article>',
-    '            <article class="raycast-block prop"><h3>Prop / escenario</h3><p>Caja, puerta, pared u otro elemento estático.</p><button data-raycast-block="prop" class="subtle-button">＋ Insertar bloque</button></article>',
-    '            <article class="raycast-block ally"><h3>Aliado</h3><p>Personaje amistoso con el que puedes interactuar.</p><button data-raycast-block="ally" class="subtle-button">＋ Insertar bloque</button></article>',
-    '            <article class="raycast-block conversation"><h3>Conversación</h3><p>Asigna frases a un aliado o NPC y avanza con nextDialogue().</p><button data-raycast-block="conversation" class="subtle-button">＋ Insertar bloque</button></article>',
-    '            <article class="raycast-block ray"><h3>Raycast</h3><p>Busca el primer objeto alcanzado por un rayo y devuelve punto y distancia.</p><button data-raycast-block="raycast" class="subtle-button">＋ Insertar bloque</button></article>',
+    '        <section id="entities-view" class="view entities-view" hidden>',
+    '          <div class="entities-header"><div><strong>Entidades e interacciones</strong><span>Bloques pequeños para construir escenas y personajes. Pulsa Insertar para añadir código al editor.</span></div></div>',
+    '          <div class="entities-block-grid">',
+    '            <article class="entities-block enemy"><h3>Enemigo</h3><p>Entidad con etiqueta enemy y colisionador circular.</p><button data-entities-block="enemy" class="subtle-button">＋ Insertar bloque</button></article>',
+    '            <article class="entities-block object"><h3>Objeto</h3><p>Llave, moneda, herramienta o elemento recogible.</p><button data-entities-block="object" class="subtle-button">＋ Insertar bloque</button></article>',
+    '            <article class="entities-block prop"><h3>Prop / escenario</h3><p>Caja, puerta, pared u otro elemento estático.</p><button data-entities-block="prop" class="subtle-button">＋ Insertar bloque</button></article>',
+    '            <article class="entities-block ally"><h3>Aliado</h3><p>Personaje amistoso con el que puedes interactuar.</p><button data-entities-block="ally" class="subtle-button">＋ Insertar bloque</button></article>',
+    '            <article class="entities-block conversation"><h3>Conversación</h3><p>Asigna frases a un aliado o NPC y avanza con nextDialogue().</p><button data-entities-block="conversation" class="subtle-button">＋ Insertar bloque</button></article>',
     '          </div>',
-    '          <div class="raycast-note"><strong>Uso:</strong> crea los personajes antes de <code>function update(dt)</code>. Dentro de <code>update</code> puedes comprobar <code>raycast(player, player.rotation, 250)</code> y llamar a <code>interact(hit.object, player)</code>. La conversación se muestra en la parte inferior del juego.</div>',
     '        </section>',
     ''
   ].join('\n');
-  if (!html.includes('id="image-view"')) html = replaceOnce(html, '        <section id="scene-view"', imageView + '        <section id="scene-view"', 'image and Raycast views');
+  if (!html.includes('id="image-view"')) html = replaceOnce(html, '        <section id="scene-view"', imageView + '        <section id="scene-view"', 'image and Entidades views');
 
   const hiddenInput = '  <input id="new-file-input" type="text" hidden>\n';
   if (!html.includes('id="image-import-input"')) {
@@ -107,10 +105,10 @@ patchText(path.join(sourceRoot, 'index.html'), function (html) {
 
 // Visual styling for the new workspaces.
 patchText(path.join(sourceRoot, 'styles.css'), function (css) {
-  if (css.includes('/* Layered raster editor and Raycast quick blocks. */')) return css;
+  if (css.includes('/* Layered raster editor and Entidades quick blocks. */')) return css;
   return css + [
     '',
-    '/* Layered raster editor and Raycast quick blocks. */',
+    '/* Layered raster editor and Entidades quick blocks. */',
     '.image-editor-layout{display:grid;grid-template-columns:150px minmax(260px,1fr) 205px;gap:12px;min-height:360px;flex:1}',
     '.image-tools,.image-canvas-panel,.image-layers-panel{background:#121a26;border:1px solid #243246;border-radius:8px;padding:12px;min-width:0}',
     '.image-tools{display:flex;flex-direction:column;gap:8px}',
@@ -131,14 +129,14 @@ patchText(path.join(sourceRoot, 'styles.css'), function (css) {
     '.image-layer-eye{width:32px;border:0;background:transparent;color:#9fb2c8}',
     '.image-layer-actions{display:flex;gap:6px}',
     '.image-layer-actions button{flex:1}',
-    '.raycast-header{margin-bottom:14px}.raycast-header>div{display:flex;flex-direction:column;gap:5px}.raycast-header strong{font-size:15px;color:#e5edf7}.raycast-header span{font-size:11px;color:#8192a8}',
-    '.raycast-block-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}',
-    '.raycast-block{padding:14px;background:#121a26;border:1px solid #29394c;border-radius:8px;display:flex;flex-direction:column;gap:9px;min-width:0}',
-    '.raycast-block h3{margin:0;color:#e5edf7;font-size:13px}.raycast-block p{margin:0;min-height:32px;color:#8da0b7;font-size:11px;line-height:1.5}.raycast-block button{align-self:flex-start}',
-    '.raycast-block.enemy{border-left:3px solid #fb7185}.raycast-block.object{border-left:3px solid #facc15}.raycast-block.prop{border-left:3px solid #94a3b8}.raycast-block.ally{border-left:3px solid #34d399}.raycast-block.conversation{border-left:3px solid #a78bfa}.raycast-block.ray{border-left:3px solid #38bdf8}',
-    '.raycast-note{margin-top:14px;padding:12px;background:#111b29;border:1px solid #29394c;border-radius:7px;color:#94a8bf;font-size:11px;line-height:1.6}.raycast-note code{color:#a6dcff}',
-    '@media(max-width:900px){.image-editor-layout{grid-template-columns:120px minmax(160px,1fr)}.image-layers-panel{grid-column:1/-1}.raycast-block-grid{grid-template-columns:1fr}}',
-    '@media(max-width:620px){.image-editor-layout{grid-template-columns:1fr}.image-tools{display:grid;grid-template-columns:repeat(2,1fr)}.image-tools .property-heading,.image-tools label{grid-column:1/-1}.raycast-block-grid{grid-template-columns:1fr}}',
+    '.entities-header{margin-bottom:14px}.entities-header>div{display:flex;flex-direction:column;gap:5px}.entities-header strong{font-size:15px;color:#e5edf7}.entities-header span{font-size:11px;color:#8192a8}',
+    '.entities-block-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}',
+    '.entities-block{padding:14px;background:#121a26;border:1px solid #29394c;border-radius:8px;display:flex;flex-direction:column;gap:9px;min-width:0}',
+    '.entities-block h3{margin:0;color:#e5edf7;font-size:13px}.entities-block p{margin:0;min-height:32px;color:#8da0b7;font-size:11px;line-height:1.5}.entities-block button{align-self:flex-start}',
+    '.entities-block.enemy{border-left:3px solid #fb7185}.entities-block.object{border-left:3px solid #facc15}.entities-block.prop{border-left:3px solid #94a3b8}.entities-block.ally{border-left:3px solid #34d399}.entities-block.conversation{border-left:3px solid #a78bfa}.entities-block.ray{border-left:3px solid #38bdf8}',
+    '.entities-note{margin-top:14px;padding:12px;background:#111b29;border:1px solid #29394c;border-radius:7px;color:#94a8bf;font-size:11px;line-height:1.6}.entities-note code{color:#a6dcff}',
+    '@media(max-width:900px){.image-editor-layout{grid-template-columns:120px minmax(160px,1fr)}.image-layers-panel{grid-column:1/-1}.entities-block-grid{grid-template-columns:1fr}}',
+    '@media(max-width:620px){.image-editor-layout{grid-template-columns:1fr}.image-tools{display:grid;grid-template-columns:repeat(2,1fr)}.image-tools .property-heading,.image-tools label{grid-column:1/-1}.entities-block-grid{grid-template-columns:1fr}}',
     ''
   ].join('\n');
 });
@@ -151,15 +149,15 @@ patchText(path.join(sourceRoot, 'app', 'main.js'), function (main) {
     "    ['createProp(options)', 'Crea un elemento estático del escenario.'],",
     "    ['createNPC(options)', 'Crea un personaje no jugador.'],",
     "    ['createConversation(npc, lines)', 'Asigna frases a un aliado o NPC.'],",
-    "    ['raycast(origin, angle, distance)', 'Devuelve el primer objeto alcanzado, el punto de impacto y la distancia.'],",
+    "    ['entities(origin, angle, distance)', 'Devuelve el primer objeto alcanzado, el punto de impacto y la distancia.'],",
     "    ['interact(target, actor)', 'Interactúa con un objeto o inicia su conversación.'],",
     "    ['nextDialogue()', 'Avanza una línea de la conversación activa.'],",
     ''
   ].join('\n') + '\n';
-  if (!main.includes("['createAlly(options)'")) main = replaceOnce(main, enemyApi, enemyApi + apiRows, 'Raycast API help');
+  if (!main.includes("['createAlly(options)'")) main = replaceOnce(main, enemyApi, enemyApi + apiRows, 'Entidades API help');
 
   const oldViews = "for (const view of ['code', 'game', 'scene', 'sprites'])";
-  if (!main.includes("'images', 'raycast'")) main = replaceOnce(main, oldViews, "for (const view of ['code', 'game', 'scene', 'sprites', 'images', 'raycast'])", 'view switch list');
+  if (!main.includes("'images', 'entities'")) main = replaceOnce(main, oldViews, "for (const view of ['code', 'game', 'scene', 'sprites', 'images', 'entities'])", 'view switch list');
   const spriteOpen = "    if (name === 'sprites') spriteEditor?.open();\n";
   if (!main.includes("if (name === 'images') imageEditor?.open();")) {
     main = replaceOnce(main, spriteOpen, spriteOpen + "    if (name === 'images') imageEditor?.open();\n", 'image view open');
@@ -195,26 +193,25 @@ patchText(path.join(sourceRoot, 'app', 'main.js'), function (main) {
     main = replaceOnce(main, '  // GameForge itself is distributed as a Windows desktop EXE.\n', initImageEditor + '  // GameForge itself is distributed as a Windows desktop EXE.\n', 'initialize image editor');
   }
 
-  const raycastBlockCode = [
-    '  const raycastBlocks = {',
+  const entitiesBlockCode = [
+    '  const entitiesBlocks = {',
     '    enemy: "const enemyGuardia = createEnemy({ name: \\"Guardia\\", x: 420, y: 270 });",',
     '    object: "const objetoLlave = createObject({ name: \\"Llave\\", tag: \\"object\\", x: 250, y: 270, color: \\"#facc15\\" });",',
     '    prop: "const propCaja = createProp({ name: \\"Caja\\", x: 320, y: 270 });",',
     '    ally: "const aliado = createAlly({ name: \\"Aliado\\", x: 500, y: 270 });",',
     '    conversation: "const jugadorDialogo = createPlayer({ x: 140, y: 270 });\\nconst guia = createNPC({ name: \\"Guía\\", x: 460, y: 270, dialogue: [\\"Hola\\", \\"¿Necesitas ayuda?\\", \\"¡Hasta luego!\\" ] });\\nfunction update() { if (keyPressed(\\"e\\")) { if (engine.activeConversation) nextDialogue(); else interact(guia, jugadorDialogo); } }",',
-    '    raycast: "const jugadorRayo = createPlayer({ x: 120, y: 270 });\\nconst enemigoRayo = createEnemy({ x: 360, y: 270 });\\nfunction update() { const hit = raycast(jugadorRayo, jugadorRayo.rotation, 280, { ignore: [jugadorRayo] }); if (hit && keyPressed(\\"e\\")) interact(hit.object, jugadorRayo); }"',
     '  };',
-    '  document.querySelectorAll("[data-raycast-block]").forEach((button) => button.addEventListener("click", () => {',
-    '    const snippet = raycastBlocks[button.dataset.raycastBlock];',
+    '  document.querySelectorAll("[data-entities-block]").forEach((button) => button.addEventListener("click", () => {',
+    '    const snippet = entitiesBlocks[button.dataset.entitiesBlock];',
     '    if (!snippet) return;',
     '    showView("code"); insertAtCursor("\\n" + snippet + "\\n");',
-    '    toast("Bloque de " + button.dataset.raycastBlock + " insertado. Ajusta las posiciones y ejecuta el juego.", "success");',
+    '    toast("Bloque de " + button.dataset.entitiesBlock + " insertado. Ajusta las posiciones y ejecuta el juego.", "success");',
     '  }));',
     ''
   ].join('\n');
-  if (!main.includes('const raycastBlocks =')) {
+  if (!main.includes('const entitiesBlocks =')) {
     const closeAnchor = "  window.addEventListener('beforeunload', (event) => { if (isDirty) { event.preventDefault(); event.returnValue = ''; } });";
-    main = replaceOnce(main, closeAnchor, raycastBlockCode + "  window.addEventListener('beforeunload', () => { if (isDirty) saveProject(); if (engine.running) engine.stop(); });", 'raycast blocks and non-blocking close');
+    main = replaceOnce(main, closeAnchor, entitiesBlockCode + "  window.addEventListener('beforeunload', () => { if (isDirty) saveProject(); if (engine.running) engine.stop(); });", 'entities blocks and non-blocking close');
   } else {
     main = main.replace(
       "  window.addEventListener('beforeunload', (event) => { if (isDirty) { event.preventDefault(); event.returnValue = ''; } });",
@@ -227,8 +224,8 @@ patchText(path.join(sourceRoot, 'app', 'main.js'), function (main) {
 // Extend the structural UI regression test for the new tabs.
 patchText(path.join(sourceRoot, 'tests', 'test-ui-structure.cjs'), function (tests) {
   const oldViews = "[['code','code-view'],['game','game-view'],['scene','scene-view'],['sprites','sprite-view']]";
-  const newViews = "[['code','code-view'],['game','game-view'],['scene','scene-view'],['sprites','sprite-view'],['images','image-view'],['raycast','raycast-view']]";
-  return tests.includes("['images','image-view']") ? tests : replaceOnce(tests, oldViews, newViews, 'new UI view assertions');
+  const newViews = "[['code','code-view'],['game','game-view'],['scene','scene-view'],['sprites','sprite-view'],['images','image-view'],['entities','entities-view']]";
+  return tests.includes("['images','image-view'],['entities','entities-view']") ? tests : replaceOnce(tests, oldViews, newViews, 'new UI view assertions');
 });
 
-console.log('Applied layered image editor UI and Raycast block palette.');
+console.log('Applied layered image editor UI and Entidades block palette.');
