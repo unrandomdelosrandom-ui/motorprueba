@@ -1,0 +1,26 @@
+name: Verify viewport culling
+on:
+  push:
+    branches: [test-culling-fixed]
+permissions:
+  contents: read
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - name: Reassemble source
+        run: |
+          cat .source/source-*.b64 | base64 --decode > source.tar.xz
+          mkdir source
+          tar -xJf source.tar.xz -C source
+      - name: Apply viewport culling
+        run: node scripts/apply-viewport-culling.cjs source/GameForge2D/gameforge2d
+      - name: Run engine checks and tests
+        working-directory: source/GameForge2D/gameforge2d
+        run: |
+          npm run check
+          npm test
