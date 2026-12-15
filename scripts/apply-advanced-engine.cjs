@@ -63,7 +63,7 @@ patchText(path.join(engineDir, 'runtime.js'), function (runtime) {
   );
 
   const methods = [
-    '    raycast(origin, angle, maxDistance = 400, options = {}) {',
+    '    raycast2D(origin, angle, maxDistance = 400, options = {}) {',
     '      if (!origin || !Number.isFinite(Number(origin.x)) || !Number.isFinite(Number(origin.y))) return null;',
     '      const ox = Number(origin.x), oy = Number(origin.y);',
     '      let dx, dy;',
@@ -135,7 +135,7 @@ patchText(path.join(engineDir, 'runtime.js'), function (runtime) {
     '    }',
     ''
   ].join('\n');
-  if (!runtime.includes('    raycast(origin, angle, maxDistance = 400, options = {}) {')) {
+  if (!runtime.includes('    raycast2D(origin, angle, maxDistance = 400, options = {}) {')) {
     runtime = replaceOnce(runtime, '    createAPI() {\n', methods + '    createAPI() {\n', 'raycast and interaction methods');
   }
 
@@ -155,7 +155,7 @@ patchText(path.join(engineDir, 'runtime.js'), function (runtime) {
     "          entity.dialogue = (Array.isArray(lines) ? lines : [lines]).map(String);",
     "          return entity;",
     "        },",
-    "        raycast: (origin, angle, distance, options) => engine.raycast(origin, angle, distance, options),",
+    "        raycast2D: (origin, angle, distance, options) => engine.raycast2D(origin, angle, distance, options),",
     "        interact: (target, actor) => engine.interact(target, actor),",
     "        nextDialogue: () => engine.nextDialogue(),",
     "        endConversation: () => engine.endConversation(),",
@@ -272,7 +272,7 @@ patchText(path.join(electronDir, 'main.cjs'), function (main) {
     '  return { ok: true, message: "PNG abierto en GIMP.", path: imagePath };',
     '});',
     ''
-  ].join('\\n'); 
+  ].join('\n'); 
   if (!main.includes('ipcMain.handle("gameforge:open-in-gimp"')) {
     main = replaceOnce(main, 'app.whenReady().then(() => {\n', launcher + 'app.whenReady().then(() => {\n', 'GIMP launcher IPC');
   }
@@ -291,10 +291,10 @@ patchText(path.join(testsDir, 'test-engine.cjs'), function (tests) {
     "const rayProp = rayAPI.createProp({ name: 'Caja', x: 260, y: 100, width: 24, height: 24 });",
     "assert.strictEqual(rayEnemy.kind, 'enemy');",
     "assert.strictEqual(rayProp.kind, 'prop');",
-    'const rayHit = rayAPI.raycast(rayOrigin, 0, 220);',
+    'const rayHit = rayAPI.raycast2D(rayOrigin, 0, 220);',
     "assert(rayHit && rayHit.object === rayEnemy, 'raycast should return the nearest object on the ray');",
     "assert(Math.abs(rayHit.distance - 70) < 0.001, 'raycast should report the distance to the first hit');",
-    "assert.strictEqual(rayAPI.raycast(rayOrigin, 0, 40), null, 'raycast should respect its maximum distance');",
+    "assert.strictEqual(rayAPI.raycast2D(rayOrigin, 0, 40), null, 'raycast should respect its maximum distance');",
     "const rayAlly = rayAPI.createAlly({ name: 'Aliado', x: 130, y: 170, dialogue: ['Hola', 'Adiós'] });",
     "assert.strictEqual(rayAlly.kind, 'ally');",
     'const firstLine = rayAPI.interact(rayAlly, rayOrigin);',
@@ -319,7 +319,9 @@ patchText(path.join(testsDir, 'test-desktop-build.cjs'), function (tests) {
     "assert(fs.existsSync(path.join(root, 'electron/preload.cjs')));",
     "assert(electronMain.includes(\"preload: path.join(__dirname, 'preload.cjs')\"));",
     "assert(electronMain.includes('gameforge:open-in-gimp'));",
-    "assert(electronMain.includes('findGimpExecutable'));",
+    "assert(electronMain.includes('findGimpExecutable'));
+    assert(electronMain.includes('dialog.showOpenDialog'), 'GIMP integration should provide executable selection');
+    assert(electronMain.includes('cabecera PNG válida'), 'GIMP integration should validate PNG data');",
     "const editorMain = fs.readFileSync(path.join(root, 'app/main.js'), 'utf8');",
     "assert(editorMain.includes('if (isDirty) saveProject()'), 'closing the editor should auto-save instead of cancelling window close');",
     "assert(!editorMain.includes('event.preventDefault(); event.returnValue'), 'beforeunload must not block the X close button');",
