@@ -21,6 +21,7 @@ To reconstruct the source locally:
 ```sh
 cat .source/source-*.b64 | base64 --decode > GameForge2D-v0.2.1-source.tar.xz
 tar -xJf GameForge2D-v0.2.1-source.tar.xz
+node scripts/apply-viewport-culling.cjs GameForge2D/gameforge2d
 cd GameForge2D/gameforge2d
 npm install
 npm test
@@ -32,6 +33,7 @@ $parts = Get-ChildItem .source/source-*.b64 | Sort-Object Name
 $b64 = ($parts | ForEach-Object { Get-Content $_.FullName -Raw }) -join ''
 [IO.File]::WriteAllBytes('GameForge2D-v0.2.1-source.tar.xz', [Convert]::FromBase64String($b64))
 tar -xJf GameForge2D-v0.2.1-source.tar.xz
+node scripts/apply-viewport-culling.cjs GameForge2D/gameforge2d
 cd GameForge2D/gameforge2d
 npm install
 npm test
@@ -46,6 +48,10 @@ On every push to `main` and every pull request, the workflow:
 3. Validates Python, Lua, Java, C, C++ and C# toolchains.
 4. Only after validation succeeds, uses a Windows runner to build the actual GameForge desktop editor as Setup and Portable EXEs.
 5. Checks both EXEs exist, then publishes them as downloadable workflow artifacts.
+
+## Rendering optimization
+
+The game runtime uses camera viewport culling: game objects whose full, rotated and scaled bounds are outside the visible camera area are skipped by the renderer. Partially visible objects are still drawn. Off-screen objects remain in the scene and continue updating, animating and participating in physics; only their rendering is skipped.
 
 ## Language support
 
