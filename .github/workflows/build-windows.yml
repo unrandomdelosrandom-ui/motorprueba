@@ -39,6 +39,10 @@ jobs:
           tar -xJf GameForge2D-v0.2.1-source.tar.xz -C source
       - name: Apply viewport culling and its tests
         run: node scripts/apply-viewport-culling.cjs source/GameForge2D/gameforge2d
+      - name: Apply Raycast, graphics editor and desktop close fixes
+        run: |
+          node scripts/apply-advanced-engine.cjs source/GameForge2D/gameforge2d
+          node scripts/apply-advanced-ui.cjs source/GameForge2D/gameforge2d
       - name: Check JavaScript syntax and run engine tests
         working-directory: source/GameForge2D/gameforge2d
         run: |
@@ -85,6 +89,10 @@ jobs:
           tar -xJf GameForge2D-v0.2.1-source.tar.xz -C source
       - name: Apply viewport culling and its tests
         run: node scripts/apply-viewport-culling.cjs source/GameForge2D/gameforge2d
+      - name: Apply Raycast, graphics editor and desktop close fixes
+        run: |
+          node scripts/apply-advanced-engine.cjs source/GameForge2D/gameforge2d
+          node scripts/apply-advanced-ui.cjs source/GameForge2D/gameforge2d
       - name: Install desktop packaging dependencies
         working-directory: source/GameForge2D/gameforge2d
         run: npm install --no-audit --no-fund
