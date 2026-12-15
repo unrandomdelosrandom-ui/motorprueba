@@ -102,6 +102,7 @@ a{color:#000080}
   <button type="button" data-go="emulador"><i>🕹️</i>Emulador</button>
   <button type="button" data-go="contacto"><i>✉️</i>Contacto</button>
   <button type="button" data-go="engine"><i>🛠️</i>GameForge 2D</button>
+  <button type="button" data-go="raycast3d"><i>🧱</i>RayCast.js 3D</button>
   <button type="button" data-app="notas"><i>📝</i>Bloc de notas</button>
   <button type="button" data-app="calc"><i>🧮</i>Calculadora</button>
   <button type="button" data-app="paint"><i>🎨</i>Paint</button>
@@ -124,6 +125,7 @@ a{color:#000080}
       <button type="button" class="btn raised" data-s="emulador">EMULADOR</button>
       <button type="button" class="btn raised" data-s="contacto">CONTACTO</button>
       <button type="button" class="btn raised" data-s="engine">GAMEFORGE 2D</button>
+      <button type="button" class="btn raised" data-s="raycast3d">RAYCAST 3D</button>
       <a class="btn raised repo-link" href="https://github.com/unrandomdelosrandom-ui/motorprueba" target="_blank" rel="noopener">REPOSITORIO ↗</a>
     </nav>
     <div class="ticker sunken"><span>★ Backstreet llega pronto a itch.io ★ Pochi OS en desarrollo ★ Juegos y herramientas retro ★ Código y versiones en GitHub ★</span></div>
@@ -207,25 +209,50 @@ a{color:#000080}
 
     <section id="engine" class="section hidden">
       <div class="win"><div class="bar"><span>GameForge2D.exe — Editor de juegos 2D</span></div><div class="body">
-        <p><b>GameForge 2D</b> es el motor y editor de escritorio para crear juegos 2D. Esta es la descarga del programa para Windows, no una exportación HTML de la web.</p>
+        <p><b>GameForge 2D</b> es el motor y editor de escritorio para crear juegos 2D. Esta página describe el editor de GameForge; el proyecto RayCast.js 3D tiene su propia sección y no forma parte de este motor 2D.</p>
         <div class="row sunken">
           <a class="btn raised" href="https://github.com/unrandomdelosrandom-ui/motorprueba/releases/latest/download/GameForge2D-Setup.exe">DESCARGAR INSTALADOR (.EXE)</a>
           <a class="btn raised" href="https://github.com/unrandomdelosrandom-ui/motorprueba/releases/latest/download/GameForge2D-Portable.exe">DESCARGAR PORTABLE (.EXE)</a>
           <a class="btn raised" href="https://github.com/unrandomdelosrandom-ui/motorprueba/releases/latest">VER RELEASES</a>
         </div>
-        <h3>Herramientas del editor</h3>
+        <h3>Herramientas de GameForge 2D</h3>
         <div class="panel sunken"><div class="grid">
-          <div><b>EDITOR DE ESCENAS</b>Organiza objetos, entidades y elementos de tu juego 2D.</div>
+          <div><b>EDITOR DE ESCENAS</b>Organiza objetos, entidades y elementos del juego 2D.</div>
           <div><b>EDITOR GRÁFICO POR CAPAS</b>Lápiz, borrador, línea, rectángulo, elipse, relleno, cuentagotas e importación PNG/JPG/WebP con exportación PNG.</div>
-          <div><b>RAYCAST</b>Bloques para lanzar rayos y detectar el primer objeto alcanzado, con punto de impacto y distancia.</div>
-          <div><b>ENTIDADES E INTERACCIONES</b>Crea enemigos, objetos, props, aliados y NPC; añade conversaciones y avanza los diálogos mediante interacción.</div>
-          <div><b>GIMP</b>Envía el PNG combinado del editor a una instalación local de GIMP para seguir editándolo.</div>
+          <div><b>SPRITES 2D</b>El editor de sprites es una herramienta independiente del raycasting 3D. Su funcionamiento debe validarse en la compilación de escritorio; no se presenta como una función terminada hasta pasar sus pruebas.</div>
+          <div><b>ENTIDADES E INTERACCIONES</b>Crea enemigos, objetos, props, aliados y NPC; añade conversaciones e interacciones.</div>
+          <div><b>GIMP (INTEGRACIÓN EXTERNA)</b>Exporta el PNG del lienzo y lo abre en una instalación local de GIMP. GameForge no incluye el programa GIMP en el instalador.</div>
           <div><b>IMPORTACIÓN SCRATCH</b>Importa proyectos .sb3 y convierte el subconjunto de bloques compatible.</div>
-          <div><b>PLANTILLAS DE CÓDIGO</b>Incluye modos y plantillas para distintos lenguajes; JavaScript es el lenguaje ejecutado directamente por el runtime 2D.</div>
+          <div><b>PLANTILLAS DE CÓDIGO</b>Incluye plantillas para varios lenguajes; JavaScript es el lenguaje ejecutado directamente por el runtime 2D.</div>
           <div><b>EXPORTACIÓN HTML</b>Exporta los juegos creados en el editor para ejecutarlos en un navegador.</div>
         </div></div>
-        <div class="hint sunken"><b>Nota sobre GIMP:</b> GIMP no viene dentro del instalador. Para usar la integración, instala GIMP en Windows; también puedes exportar el PNG e importarlo manualmente.</div>
-        <p>La Release incluye dos archivos: el instalador normal y la versión portable. El código y las instrucciones de compilación están en el repositorio.</p>
+        <div class="hint sunken"><b>GIMP necesita instalación propia:</b> descarga e instala GIMP en tu equipo. En la aplicación de escritorio, el botón de GIMP intenta encontrarlo y, si no lo detecta, permite seleccionar el ejecutable. Una web abierta en el navegador no puede lanzar aplicaciones locales.</div>
+        <div class="row sunken">
+          <a class="btn raised" href="https://www.gimp.org/downloads/" target="_blank" rel="noopener">DESCARGAR GIMP</a>
+          <a class="btn raised" href="https://github.com/GNOME/gimp" target="_blank" rel="noopener">CÓDIGO FUENTE GIMP</a>
+        </div>
+        <p>La Release de GameForge incluye el instalador y la versión portable de Windows. El código y las instrucciones de compilación están en el repositorio.</p>
+      </div></div>
+    </section>
+
+    <section id="raycast3d" class="section hidden">
+      <div class="win"><div class="bar"><span>RayCast.js — motor 3D independiente</span></div><div class="body">
+        <p><b>RayCast.js no es el raycast 2D de GameForge.</b> Es un proyecto aparte: un motor de renderizado 3D por ray-casting, con estética de los shooters clásicos en primera persona.</p>
+        <div class="row sunken">
+          <a class="btn raised" href="https://github.com/emre-aki/raycast.js" target="_blank" rel="noopener">REPOSITORIO RAYCAST.JS ↗</a>
+          <a class="btn raised" href="https://undefbehav.itch.io/raycast-js" target="_blank" rel="noopener">ABRIR DEMO ↗</a>
+        </div>
+        <h3>Qué incluye el proyecto</h3>
+        <div class="panel sunken"><div class="grid">
+          <div><b>RENDERIZADO 3D</b>Paredes, suelos y techos con texturas y perspectiva.</div>
+          <div><b>MAPAS</b>Puertas, paredes diagonales y minimapa.</div>
+          <div><b>ILUMINACIÓN</b>Atenuación según distancia y profundidad, además de mezcla alfa.</div>
+          <div><b>COLISIONES</b>Colisiones con geometrías no alineadas a los ejes, incluidas paredes diagonales.</div>
+          <div><b>CÁMARA</b>Distintos niveles de elevación y control de la vista.</div>
+          <div><b>CONTROLES</b>WASD para moverse, flechas o ratón para mirar, Q/E para elevación, espacio para disparar, Enter para interactuar y F para pantalla completa.</div>
+        </div></div>
+        <div class="hint sunken"><b>Sprites 2D:</b> la lista de tareas del repositorio original marca los sprites 2D para objetos como una función pendiente. Por eso no los anuncio aquí como si ya funcionaran. El editor de mapas también figura como pendiente.</div>
+        <p><b>Requisitos de desarrollo:</b> Node.js y las dependencias EJS y Express. El README del proyecto explica cómo iniciar su servidor local. RayCast.js tiene licencia GPL-3.0.</p>
       </div></div>
     </section>
 
@@ -250,6 +277,7 @@ a{color:#000080}
   <button type="button" data-go="emulador">🕹️ Emulador</button>
   <button type="button" data-go="contacto">✉️ Contacto</button>
   <button type="button" data-go="engine">🛠️ GameForge 2D</button>
+  <button type="button" data-go="raycast3d">🧱 RayCast.js 3D</button>
   <hr>
   <button type="button" data-app="notas">📝 Bloc de notas</button>
   <button type="button" data-app="calc">🧮 Calculadora</button>
@@ -279,7 +307,7 @@ a{color:#000080}
     get:function(k,d){try{var v=localStorage.getItem(k);return v===null?d:v;}catch(e){return d;}},
     set:function(k,v){try{localStorage.setItem(k,v);}catch(e){}}
   };
-  var names={backstreet:"Backstreet.exe",pochios:"PochiOS.iso",juegos:"Snake.exe",emulador:"Emulador",contacto:"Contacto",engine:"GameForge2D.exe"};
+  var names={backstreet:"Backstreet.exe",pochios:"PochiOS.iso",juegos:"Snake.exe",emulador:"Emulador",contacto:"Contacto",engine:"GameForge2D.exe",raycast3d:"RayCast.js 3D"};
   function go(id){
     document.querySelectorAll(".section").forEach(function(s){s.classList.add("hidden");});
     var section=$(id);if(!section)return;section.classList.remove("hidden");
