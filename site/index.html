@@ -121,7 +121,7 @@ a{color:#000080}
   <button type="button" data-go="emulador"><i>🕹️</i>Emulador</button>
   <button type="button" data-go="contacto"><i>✉️</i>Contacto</button>
   <button type="button" data-go="engine"><i>🛠️</i>GameForge 2D</button>
-  <button type="button" data-go="raycast3d"><i>🧱</i>RayCast.js 3D</button>
+  <button type="button" data-go="raycast3d"><i>🧱</i>Raycasting 3D</button>
   <button type="button" data-go="sprites"><i>🟪</i>Sprites</button>
   <button type="button" data-go="gimp"><i>🖌️</i>GIMP</button>
   <button type="button" data-app="notas"><i>📝</i>Bloc de notas</button>
@@ -146,7 +146,7 @@ a{color:#000080}
       <button type="button" class="btn raised" data-s="emulador">EMULADOR</button>
       <button type="button" class="btn raised" data-s="contacto">CONTACTO</button>
       <button type="button" class="btn raised" data-s="engine">GAMEFORGE 2D</button>
-      <button type="button" class="btn raised" data-s="raycast3d">RAYCAST.JS 3D</button>
+      <button type="button" class="btn raised" data-s="raycast3d">RAYCAST 3D</button>
       <button type="button" class="btn raised" data-s="sprites">SPRITELAB</button>
       <button type="button" class="btn raised" data-s="gimp">GIMP</button>
       <button type="button" class="btn raised" data-s="raycast3d">RAYCAST 3D</button>
@@ -235,7 +235,7 @@ a{color:#000080}
 
     <section id="engine" class="section hidden">
       <div class="win"><div class="bar"><span>GameForge2D.exe — Editor de juegos 2D</span></div><div class="body">
-        <p><b>GameForge 2D</b> es el motor y editor de escritorio para crear juegos 2D. Esta página describe el editor de GameForge; el proyecto RayCast.js 3D tiene su propia sección y no forma parte de este motor 2D.</p>
+        <p><b>GameForge 2D</b> es el motor y editor de escritorio para crear juegos 2D. Esta página describe el editor de GameForge; el proyecto Raycasting 3D tiene su propia sección y no forma parte de este motor 2D.</p>
         <div class="row sunken">
           <a class="btn raised" href="https://github.com/unrandomdelosrandom-ui/motorprueba/releases/latest/download/GameForge2D-Setup.exe">DESCARGAR INSTALADOR (.EXE)</a>
           <a class="btn raised" href="https://github.com/unrandomdelosrandom-ui/motorprueba/releases/latest/download/GameForge2D-Portable.exe">DESCARGAR PORTABLE (.EXE)</a>
@@ -262,22 +262,15 @@ a{color:#000080}
     </section>
 
     <section id="raycast3d" class="section hidden">
-      <div class="win"><div class="bar"><span>RayCast.js — motor 3D independiente</span></div><div class="body">
-        <p><b>RayCast.js no es el raycast 2D de GameForge.</b> Es un proyecto aparte: un motor de renderizado 3D por ray-casting, para representar entornos tridimensionales de estilo retro.</p>
-        <div class="row sunken">
-          <a class="btn raised" href="https://github.com/emre-aki/raycast.js" target="_blank" rel="noopener">REPOSITORIO RAYCAST.JS ↗</a>
-        </div>
-        <h3>Qué incluye el proyecto</h3>
-        <div class="panel sunken"><div class="grid">
-          <div><b>RENDERIZADO 3D</b>Paredes, suelos y techos con texturas y perspectiva.</div>
-          <div><b>MAPAS</b>Puertas, paredes diagonales y minimapa.</div>
-          <div><b>ILUMINACIÓN</b>Atenuación según distancia y profundidad, además de mezcla alfa.</div>
-          <div><b>COLISIONES</b>Colisiones con geometrías no alineadas a los ejes, incluidas paredes diagonales.</div>
-          <div><b>CÁMARA</b>Distintos niveles de elevación y control de la vista.</div>
-          <div><b>CONTROLES</b>WASD para moverse, flechas o ratón para mirar, Q/E para cambiar la elevación de cámara, Enter para interactuar y F para pantalla completa.</div>
+      <div class="win"><div class="bar"><span>Raycasting 3D — renderizador independiente</span></div><div class="body">
+        <p><b>Raycasting 3D es una técnica de renderizado independiente de GameForge 2D.</b> Proyecta rayos desde una cámara para calcular qué superficies son visibles y dibujar un escenario tridimensional en un canvas.</p>
+        <div class="panel sunken"><div class="tool-grid">
+          <div class="tool-card"><b>PROYECCIÓN 3D</b><p>Convierte distancias y ángulos de cámara en columnas de imagen con perspectiva.</p></div>
+          <div class="tool-card"><b>SUPERFICIES</b><p>Permite representar paredes, suelos y techos con texturas.</p></div>
+          <div class="tool-card"><b>ESCENARIOS</b><p>Puede combinar mapas, puertas, paredes diagonales y distintos niveles de cámara.</p></div>
+          <div class="tool-card"><b>COLISIONES</b><p>La geometría del mapa puede utilizarse para evitar que la cámara atraviese superficies sólidas.</p></div>
         </div></div>
-        <div class="hint sunken"><b>Sprites 2D:</b> el README del proyecto original marca los sprites como trabajo pendiente. Esta página ofrece un editor de spritesheets aparte; no implica que RayCast.js tenga sprites 2D integrados.</div>
-        <p><b>Requisitos de desarrollo:</b> Node.js y las dependencias EJS y Express. El README del proyecto explica cómo iniciar su servidor local. RayCast.js tiene licencia GPL-3.0.</p>
+        <div class="hint sunken"><b>Separación de herramientas:</b> este apartado describe renderizado 3D por raycasting. No es el raycast 2D de colisiones de GameForge ni el editor SpriteLab. Los spritesheets se crean en la sección SPRITES.</div>
       </div></div>
     </section>
 
@@ -346,7 +339,7 @@ a{color:#000080}
   <button type="button" data-go="emulador">🕹️ Emulador</button>
   <button type="button" data-go="contacto">✉️ Contacto</button>
   <button type="button" data-go="engine">🛠️ GameForge 2D</button>
-  <button type="button" data-go="raycast3d">🧱 RayCast.js 3D</button>
+  <button type="button" data-go="raycast3d">🧱 Raycasting 3D</button>
   <button type="button" data-go="sprites">🟪 Editor de sprites</button>
   <button type="button" data-go="gimp">🖌️ GIMP</button>
   <hr>
@@ -378,7 +371,7 @@ a{color:#000080}
     get:function(k,d){try{var v=localStorage.getItem(k);return v===null?d:v;}catch(e){return d;}},
     set:function(k,v){try{localStorage.setItem(k,v);}catch(e){}}
   };
-  var names={backstreet:"Backstreet.exe",pochios:"PochiOS.iso",juegos:"Snake.exe",emulador:"Emulador",contacto:"Contacto",engine:"GameForge2D.exe",raycast3d:"RayCast.js 3D",sprites:"SpriteLab.exe",gimp:"GIMP"};
+  var names={backstreet:"Backstreet.exe",pochios:"PochiOS.iso",juegos:"Snake.exe",emulador:"Emulador",contacto:"Contacto",engine:"GameForge2D.exe",raycast3d:"Raycasting 3D",sprites:"SpriteLab.exe",gimp:"GIMP"};
   function go(id){
     document.querySelectorAll(".section").forEach(function(s){s.classList.add("hidden");});
     var section=$(id);if(!section)return;section.classList.remove("hidden");
@@ -530,7 +523,7 @@ a{color:#000080}
         pochi:function(){go("pochios");return"Abriendo Pochi OS...";},
         snake:function(){go("juegos");return"Abriendo Snake...";},
         engine:function(){go("engine");return"Abriendo GameForge 2D...";},
-        raycast:function(){go("raycast3d");return"Abriendo RayCast.js 3D...";},
+        raycast:function(){go("raycast3d");return"Abriendo Raycasting 3D...";},
         sprites:function(){go("sprites");return"Abriendo SpriteLab...";},
         gimp:function(){go("gimp");return"Abriendo la sección de GIMP...";},
         repo:function(){window.open(REPO,"_blank","noopener");return"Abriendo GitHub...";},
