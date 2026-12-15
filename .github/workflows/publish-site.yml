@@ -1,0 +1,93 @@
+name: Publish Backstreet & Pochi OS website and HTML release
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - "site/**"
+      - ".github/workflows/publish-site.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  pages: write
+  id-token: write
+
+concurrency:
+  group: backstreet-pochios-pages
+  cancel-in-progress: true
+
+jobs:
+  validate:
+    name: Validate published HTML
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Check standalone site and repository links
+        run: |
+          python - <<'PY'
+          from pathlib import Path
+          page = Path("site/index.html").read_text(encoding="utf-8")
+          if "<!DOCTYPE html>" not in page or "</html>" not in page:
+              raise SystemExit("The published page is not a complete HTML document.")
+          if "PochiForge" in page or "pochiforge" in page.lower():
+              raise SystemExit("The page still contains the PochiForge section.")
+          if "unrandomdelosrandom-ui/motorprueba" not in page:
+              raise SystemExit("The GitHub repository link is missing.")
+          if "data-s=\"pochios\"" not in page or "data-s=\"juegos\"" not in page:
+              raise SystemExit("Expected Pochi OS or Snake navigation is missing.")
+          print("PASS: standalone website, PochiForge removal, repository link and main sections.")
+          PY
+
+  deploy:
+    name: Deploy website to GitHub Pages
+    needs: validate
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - uses: actions/checkout@v4
+      - name: Configure GitHub Pages
+        uses: actions/configure-pages@v5
+      - name: Upload website files
+        uses: actions/upload-pages-artifact@v3
+        with:
+          path: ./site
+      - name: Deploy website
+        id: deployment
+        uses: actions/deploy-pages@v4
+
+  release:
+    name: Publish downloadable HTML release
+    needs: validate
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Prepare standalone HTML download
+        run: |
+          mkdir -p release
+          cp site/index.html release/Backstreet-PochiOS-Web.html
+          cat > release-notes.md <<'EOF'
+          ## Backstreet & Pochi OS — Web
+
+          Descarga la web completa en un único archivo HTML.
+
+          - Incluye Backstreet, Pochi OS, Snake, EmulatorJS y las miniaplicaciones retro.
+          - Incluye accesos al repositorio y a esta descarga.
+          - PochiForge 11 se ha eliminado de esta versión.
+          - El emulador carga su motor desde la CDN de EmulatorJS; requiere conexión para esa parte.
+          EOF
+      - name: Create or update GitHub Release
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: web-v1.0.0
+          name: Backstreet & Pochi OS — Web v1.0.0
+          target_commitish: ${{ github.sha }}
+          body_path: release-notes.md
+          files: release/Backstreet-PochiOS-Web.html
+          overwrite_files: true
+          fail_on_unmatched_files: true
+          make_latest: true
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
