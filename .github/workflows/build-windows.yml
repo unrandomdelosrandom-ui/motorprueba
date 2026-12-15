@@ -7,7 +7,6 @@ on:
       - '.source/**'
       - 'patches/**'
       - 'scripts/**'
-      - '.github/workflows/build-windows.yml'
   pull_request:
   workflow_dispatch:
 
@@ -161,12 +160,11 @@ jobs:
           overwrite_files: true
           fail_on_unmatched_files: true
           make_latest: true
-        env:
-          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          token: ${{ secrets.GH_RELEASE_TOKEN || secrets.GITHUB_TOKEN }}
       - name: Remove the obsolete website-only Release
         shell: pwsh
         env:
-          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          GH_TOKEN: ${{ secrets.GH_RELEASE_TOKEN || secrets.GITHUB_TOKEN }}
         run: |
           $tag = gh release view web-v1.0.0 --json tagName --jq .tagName 2>$null
           if ($LASTEXITCODE -eq 0 -and $tag) {
