@@ -5,19 +5,18 @@
 ## Web Backstreet & Pochi OS
 
 - **Repositorio:** https://github.com/unrandomdelosrandom-ui/motorprueba
-- **Descargar HTML:** https://github.com/unrandomdelosrandom-ui/motorprueba/releases/latest/download/Backstreet-PochiOS-Web.html
 - **URL pública prevista:** https://unrandomdelosrandom-ui.github.io/motorprueba/
 
-La web está en `site/index.html`. La Release `web-v1.0.0` ya contiene el HTML independiente. Para activar la publicación web, entra una vez en **Settings → Pages** del repositorio y selecciona **GitHub Actions** como fuente de publicación. Después, ejecuta el workflow **Publish Backstreet & Pochi OS website and HTML release** desde la pestaña Actions; los siguientes cambios de `site/` se publicarán automáticamente.
+La web está en `site/index.html` y se publica por GitHub Pages; no se sube a Releases. Para activar la publicación web, entra una vez en **Settings → Pages** del repositorio y selecciona **GitHub Actions** como fuente de publicación. Después, ejecuta el workflow **Publish Backstreet & Pochi OS website** desde la pestaña Actions; los siguientes cambios de `site/` se publicarán automáticamente.
 
 ## Download the Windows application
 
-After the latest successful GitHub Actions run, open **Actions → GameForge 2D — validate and build Windows desktop EXE → Artifacts** and download either:
+After the latest successful Windows build, open **Releases → GameForge 2D v0.2.1 — Windows** and download either:
 
-- `GameForge2D-Windows-Setup-EXE` — Windows installer.
-- `GameForge2D-Windows-Portable-EXE` — portable Windows editor.
+- [GameForge2D-Setup.exe](https://github.com/unrandomdelosrandom-ui/motorprueba/releases/latest/download/GameForge2D-Setup.exe) — Windows installer.
+- [GameForge2D-Portable.exe](https://github.com/unrandomdelosrandom-ui/motorprueba/releases/latest/download/GameForge2D-Portable.exe) — portable Windows editor.
 
-The Windows runner verifies that both files exist before uploading them.
+The same files are also kept as temporary GitHub Actions artifacts. The Windows runner verifies both EXEs exist before publishing the Release.
 
 ## Source archive
 
@@ -59,7 +58,7 @@ On every push to `main` and every pull request, the workflow:
 2. Checks JavaScript syntax and runs the engine/importer/editor tests.
 3. Validates Python, Lua, Java, C, C++ and C# toolchains.
 4. Only after validation succeeds, uses a Windows runner to build the actual GameForge desktop editor as Setup and Portable EXEs.
-5. Checks both EXEs exist, then publishes them as downloadable workflow artifacts.
+5. Checks both EXEs exist, keeps workflow artifacts, and publishes both files in the GameForge 2D GitHub Release.
 
 ## Rendering optimization
 
