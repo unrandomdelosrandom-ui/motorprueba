@@ -103,6 +103,14 @@ a{color:#000080}
 .sprite-frame span{display:block;text-align:center;font-size:10px}
 .sprite-note{background:#ffffcc;padding:8px;margin:8px 0}
 .tool-card p{margin:4px 0;line-height:1.45}
+.raycast-demo-layout{display:grid;grid-template-columns:minmax(0,1fr) 180px;gap:10px;align-items:start}
+#raycast-canvas{display:block;width:100%;height:auto;image-rendering:pixelated;background:#111;border:2px solid #000}
+.raycast-side{background:#fff;padding:9px;border:2px solid;border-color:#808080 #fff #fff #808080}
+#raycast-map{display:block;width:160px;height:128px;max-width:100%;image-rendering:pixelated;margin:8px auto;border:1px solid #777}
+.raycast-controls{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:5px}
+.raycast-controls .btn{min-width:0;padding:7px 3px}
+#raycast-status{font:11px "Courier New",monospace;text-align:center;margin-top:8px}
+@media(max-width:650px){.raycast-demo-layout{grid-template-columns:1fr}.raycast-side{display:block}.raycast-controls{max-width:260px;margin:auto}}
 @media(max-width:650px){.sprite-layout{grid-template-columns:1fr}.sprite-canvas-wrap{min-height:0}#sprite-canvas{width:min(100%,420px)}.sprite-side{display:grid;grid-template-columns:1fr 1fr;gap:8px}.sprite-side h3,.sprite-side p{grid-column:1/-1}}
 @media(max-width:600px){#game-container{height:350px}nav .btn{flex:1 1 43%}.desk{justify-content:center}.desk button{width:70px}}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
@@ -270,7 +278,25 @@ a{color:#000080}
           <div class="tool-card"><b>ESCENARIOS</b><p>Puede combinar mapas, puertas, paredes diagonales y distintos niveles de cámara.</p></div>
           <div class="tool-card"><b>COLISIONES</b><p>La geometría del mapa puede utilizarse para evitar que la cámara atraviese superficies sólidas.</p></div>
         </div></div>
-        <div class="hint sunken"><b>Separación de herramientas:</b> este apartado describe renderizado 3D por raycasting. No es el raycast 2D de colisiones de GameForge ni el editor SpriteLab. Los spritesheets se crean en la sección SPRITES.</div>
+        <h3>Demo interactiva — laberinto 3D</h3>
+        <div class="raycast-demo-layout">
+          <div>
+            <canvas id="raycast-canvas" width="640" height="360" aria-label="Vista 3D de un laberinto generado por raycasting"></canvas>
+            <p class="sprite-note">Muévete por el laberinto y observa cómo los rayos de la cámara calculan las paredes visibles.</p>
+          </div>
+          <aside class="raycast-side sunken">
+            <b>Mapa</b>
+            <canvas id="raycast-map" width="160" height="128" aria-label="Minimapa del laberinto"></canvas>
+            <div class="raycast-controls">
+              <button type="button" class="btn raised" data-ray-key="w">▲ Avanzar</button>
+              <button type="button" class="btn raised" data-ray-key="ArrowLeft">↶ Girar</button>
+              <button type="button" class="btn raised" data-ray-key="s">▼ Retroceder</button>
+              <button type="button" class="btn raised" data-ray-key="ArrowRight">↷ Girar</button>
+            </div>
+            <p id="raycast-status">WASD o botones · Flechas para girar</p>
+          </aside>
+        </div>
+        <div class="hint sunken"><b>Separación de herramientas:</b> esta demo muestra renderizado 3D por raycasting. No es el raycast 2D de colisiones de GameForge ni el editor SpriteLab. Los spritesheets se crean en la sección SPRITES.</div>
       </div></div>
     </section>
 
@@ -553,6 +579,94 @@ a{color:#000080}
   }
   document.querySelectorAll("[data-app]").forEach(function(b){b.addEventListener("click",function(){openApp(b.dataset.app);$("menu").classList.remove("on");});});
 
+
+
+  // Neutral 3D raycasting maze demo. This is separate from GameForge's 2D hit-test API.
+  (function initRaycastingDemo(){
+    var canvas=$("raycast-canvas"),mapCanvas=$("raycast-map"),status=$("raycast-status");
+    if(!canvas||!mapCanvas||!status)return;
+    var ctx=canvas.getContext("2d"),mapCtx=mapCanvas.getContext("2d");
+    var world=[
+      "111111111111",
+      "100000000001",
+      "101110010001",
+      "100010000101",
+      "100010110001",
+      "100000000001",
+      "101100010001",
+      "100000000001",
+      "111111111111"
+    ];
+    var player={x:1.5,y:1.5,angle:0},keys={},timer=null;
+    var width=canvas.width,height=canvas.height,fov=Math.PI/3;
+    function openCell(x,y){var mx=Math.floor(x),my=Math.floor(y);return !!(world[my]&&world[my][mx]==="0");}
+    function updatePlayer(){
+      var turn=0,move=0,strafe=0;
+      if(keys.ArrowLeft||keys.a)turn-=0.055;
+      if(keys.ArrowRight||keys.d)turn+=0.055;
+      if(keys.w||keys.ArrowUp)move+=0.07;
+      if(keys.s||keys.ArrowDown)move-=0.07;
+      if(keys.q)strafe-=0.055;
+      if(keys.e)strafe+=0.055;
+      player.angle+=turn;
+      var dx=Math.cos(player.angle)*move+Math.cos(player.angle+Math.PI/2)*strafe;
+      var dy=Math.sin(player.angle)*move+Math.sin(player.angle+Math.PI/2)*strafe;
+      if(openCell(player.x+dx,player.y))player.x+=dx;
+      if(openCell(player.x,player.y+dy))player.y+=dy;
+    }
+    function drawWorld(){
+      ctx.fillStyle="#8bb4d3";ctx.fillRect(0,0,width,height/2);
+      ctx.fillStyle="#555";ctx.fillRect(0,height/2,width,height/2);
+      for(var x=0;x<width;x++){
+        var cameraX=2*x/width-1;
+        var rayAngle=player.angle+Math.atan(cameraX*Math.tan(fov/2));
+        var rayX=Math.cos(rayAngle),rayY=Math.sin(rayAngle);
+        var mapX=Math.floor(player.x),mapY=Math.floor(player.y);
+        var deltaX=Math.abs(1/(rayX||0.000001)),deltaY=Math.abs(1/(rayY||0.000001));
+        var stepX=rayX<0?-1:1,stepY=rayY<0?-1:1;
+        var sideX=(rayX<0?player.x-mapX:mapX+1-player.x)*deltaX;
+        var sideY=(rayY<0?player.y-mapY:mapY+1-player.y)*deltaY;
+        var side=0,hit=false;
+        for(var step=0;step<40&&!hit;step++){
+          if(sideX<sideY){sideX+=deltaX;mapX+=stepX;side=0;}
+          else{sideY+=deltaY;mapY+=stepY;side=1;}
+          if(!world[mapY]||world[mapY][mapX]!=="0")hit=true;
+        }
+        var distance=side===0?(mapX-player.x+(1-stepX)/2)/(rayX||0.000001):(mapY-player.y+(1-stepY)/2)/(rayY||0.000001);
+        distance=Math.max(0.12,Math.abs(distance));
+        var wallHeight=Math.min(height*1.6,height/distance);
+        var top=(height-wallHeight)/2;
+        var shade=Math.max(38,Math.min(220,Math.floor(205-distance*24)))*(side===1?0.76:1);
+        var red=Math.floor(shade),green=Math.floor(shade*0.86),blue=Math.floor(shade*0.68);
+        ctx.fillStyle="rgb("+red+","+green+","+blue+")";
+        ctx.fillRect(x,top,1,wallHeight);
+      }
+    }
+    function drawMap(){
+      mapCtx.fillStyle="#f1f1f1";mapCtx.fillRect(0,0,mapCanvas.width,mapCanvas.height);
+      var cell=12;
+      for(var y=0;y<world.length;y++)for(var x=0;x<world[y].length;x++){
+        mapCtx.fillStyle=world[y][x]==="1"?"#334155":"#dbeafe";
+        mapCtx.fillRect(x*cell,y*cell,cell-1,cell-1);
+      }
+      mapCtx.fillStyle="#d22";mapCtx.beginPath();mapCtx.arc(player.x*cell,player.y*cell,4,0,Math.PI*2);mapCtx.fill();
+      mapCtx.strokeStyle="#d22";mapCtx.beginPath();mapCtx.moveTo(player.x*cell,player.y*cell);mapCtx.lineTo((player.x+Math.cos(player.angle)*0.7)*cell,(player.y+Math.sin(player.angle)*0.7)*cell);mapCtx.stroke();
+      status.textContent="X "+player.x.toFixed(1)+" · Y "+player.y.toFixed(1);
+    }
+    function tick(){updatePlayer();drawWorld();drawMap();}
+    document.addEventListener("keydown",function(event){
+      var key=event.key.length===1?event.key.toLowerCase():event.key;
+      if(["w","a","s","d","q","e","ArrowUp","ArrowDown","ArrowLeft","ArrowRight"].indexOf(key)>=0){keys[key]=true;event.preventDefault();}
+    });
+    document.addEventListener("keyup",function(event){var key=event.key.length===1?event.key.toLowerCase():event.key;keys[key]=false;});
+    document.querySelectorAll("[data-ray-key]").forEach(function(button){
+      var key=button.dataset.rayKey;
+      button.addEventListener("pointerdown",function(event){event.preventDefault();keys[key]=true;if(button.setPointerCapture)button.setPointerCapture(event.pointerId);});
+      ["pointerup","pointercancel","pointerleave","lostpointercapture"].forEach(function(name){button.addEventListener(name,function(){keys[key]=false;});});
+    });
+    tick();timer=setInterval(tick,33);
+    window.addEventListener("beforeunload",function(){if(timer)clearInterval(timer);});
+  })();
 
   // SpriteLab — pixel editor and horizontal PNG spritesheet exporter.
   (function initSpriteLab(){
