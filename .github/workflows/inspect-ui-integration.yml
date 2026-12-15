@@ -46,3 +46,29 @@ jobs:
                       if p.is_file() and not any(x in {'node_modules','dist'} for x in p.parts):
                           print(p)
           PY
+      - name: Dump Electron, sprite editor and engine APIs
+        working-directory: source/GameForge2D/gameforge2d
+        run: |
+          python - <<'PY'
+          from pathlib import Path
+          targets = ['electron/main.cjs','app/sprite-editor.js','tests/test-sprite-editor.cjs','tests/test-ui-structure.cjs','engine/runtime.js','engine/physics.js']
+          for name in targets:
+              p=Path(name)
+              print(f'\n===== {name} =====')
+              lines=p.read_text(encoding='utf-8',errors='replace').splitlines()
+              if name == 'engine/runtime.js':
+                  ranges=((1,110),(250,390))
+                  for start,end in ranges:
+                      print(f'--- {start}:{end} ---')
+                      for i in range(start-1,min(end,len(lines))): print(f'{i+1}: {lines[i]}')
+              else:
+                  for i,line in enumerate(lines,1): print(f'{i}: {line}')
+          p=Path('app/main.js'); lines=p.read_text(encoding='utf-8').splitlines()
+          print('\n===== app/main.js event wiring and initialization =====')
+          for i,line in enumerate(lines,1):
+              if any(term in line for term in ('DOMContentLoaded','addEventListener','spriteEditor','open-sprite','showView','saveProject','beforeunload','close','onClose','window.')):
+                  print(f'{i}: {line}')
+          p=Path('index.html'); lines=p.read_text(encoding='utf-8').splitlines()
+          print('\n===== index.html remaining shell and script tags =====')
+          for i,line in enumerate(lines[100:],101): print(f'{i}: {line[:260]}')
+          PY
