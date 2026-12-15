@@ -1,4 +1,4 @@
-name: Publish Backstreet & Pochi OS website and HTML release
+name: Publish Backstreet & Pochi OS website
 
 on:
   push:
@@ -32,8 +32,10 @@ jobs:
               raise SystemExit("The published page is not a complete HTML document.")
           if "unrandomdelosrandom-ui/motorprueba" not in page:
               raise SystemExit("The GitHub repository link is missing.")
-          if "data-s=\"pochios\"" not in page or "data-s=\"juegos\"" not in page:
-              raise SystemExit("Expected Pochi OS or Snake navigation is missing.")
+          if "data-s=\"pochios\"" not in page or "data-s=\"juegos\"" not in page or "data-s=\"engine\"" not in page:
+              raise SystemExit("Expected Pochi OS, Snake or GameForge navigation is missing.")
+          if "Backstreet-PochiOS-Web.html" in page:
+              raise SystemExit("The web page must not point to a website-only Release.")
           Path("/tmp/backstreet-site.js").write_text(page.split("<script>", 1)[1].split("</script>", 1)[0], encoding="utf-8")
           print("PASS: standalone website, repository link and main sections.")
           PY
@@ -59,36 +61,3 @@ jobs:
       - name: Deploy website
         id: deployment
         uses: actions/deploy-pages@v4
-
-  release:
-    name: Publish downloadable HTML release
-    needs: validate
-    runs-on: ubuntu-latest
-    steps:
-      - uses: actions/checkout@v4
-      - name: Prepare standalone HTML download
-        run: |
-          mkdir -p release
-          cp site/index.html release/Backstreet-PochiOS-Web.html
-          cat > release-notes.md <<'EOF'
-          ## Backstreet & Pochi OS — Web
-
-          Descarga la web completa en un único archivo HTML.
-
-          - Incluye Backstreet, Pochi OS, Snake, EmulatorJS y las miniaplicaciones retro.
-          - Incluye accesos al repositorio y a esta descarga.
-          - El emulador carga su motor desde la CDN de EmulatorJS; requiere conexión para esa parte.
-          EOF
-      - name: Create or update GitHub Release
-        uses: softprops/action-gh-release@v2
-        with:
-          tag_name: web-v1.0.0
-          name: Backstreet & Pochi OS — Web v1.0.0
-          target_commitish: ${{ github.sha }}
-          body_path: release-notes.md
-          files: release/Backstreet-PochiOS-Web.html
-          overwrite_files: true
-          fail_on_unmatched_files: true
-          make_latest: true
-        env:
-          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
