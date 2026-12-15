@@ -1,13 +1,18 @@
-name: GameForge 2D — validate and build Windows desktop EXE
+name: GameForge 2D — validate, build and publish Windows EXE
 
 on:
   push:
     branches: [main]
+    paths:
+      - '.source/**'
+      - 'patches/**'
+      - 'scripts/**'
+      - '.github/workflows/build-windows.yml'
   pull_request:
   workflow_dispatch:
 
 permissions:
-  contents: read
+  contents: write
 
 jobs:
   validate:
@@ -110,6 +115,25 @@ jobs:
           Get-ChildItem -Path dist -Filter '*.exe' -Recurse | ForEach-Object {
             Write-Host "$($_.Name): $($_.Length) bytes"
           }
+      - name: Prepare stable release filenames
+        working-directory: source/GameForge2D/gameforge2d
+        shell: pwsh
+        run: |
+          New-Item -ItemType Directory -Force -Path release | Out-Null
+          $setup = Get-ChildItem -Path dist -Filter '*-Setup.exe' -Recurse | Select-Object -First 1
+          $portable = Get-ChildItem -Path dist -Filter '*-Portable.exe' -Recurse | Select-Object -First 1
+          Copy-Item $setup.FullName 'release/GameForge2D-Setup.exe' -Force
+          Copy-Item $portable.FullName 'release/GameForge2D-Portable.exe' -Force
+          @"
+          ## GameForge 2D v0.2.1 — Windows
+
+          Descarga el editor de escritorio GameForge 2D.
+
+          - **GameForge2D-Setup.exe**: instalador para Windows.
+          - **GameForge2D-Portable.exe**: versión portable.
+          - Incluye editor por capas, herramientas de escena, Raycast y entidades/interacciones.
+          - La integración de GIMP abre una instalación local; GIMP no se incluye en el instalador.
+          "@ | Set-Content -Path release-notes.md -Encoding utf8
       - name: Upload Windows installer
         uses: actions/upload-artifact@v4
         with:
@@ -124,3 +148,30 @@ jobs:
           path: source/GameForge2D/gameforge2d/dist/*-Portable.exe
           if-no-files-found: error
           retention-days: 30
+      - name: Publish GameForge 2D EXE release
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: gameforge-v0.2.1
+          name: GameForge 2D v0.2.1 — Windows
+          target_commitish: ${{ github.sha }}
+          body_path: source/GameForge2D/gameforge2d/release-notes.md
+          files: |
+            source/GameForge2D/gameforge2d/release/GameForge2D-Setup.exe
+            source/GameForge2D/gameforge2d/release/GameForge2D-Portable.exe
+          overwrite_files: true
+          fail_on_unmatched_files: true
+          make_latest: true
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+      - name: Remove the obsolete website-only Release
+        shell: pwsh
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          $tag = gh release view web-v1.0.0 --json tagName --jq .tagName 2>$null
+          if ($LASTEXITCODE -eq 0 -and $tag) {
+            gh release delete web-v1.0.0 --cleanup-tag --yes
+            if ($LASTEXITCODE -ne 0) { throw 'Could not remove the old website-only release.' }
+          } else {
+            Write-Host 'The website-only release has already been removed.'
+          }
